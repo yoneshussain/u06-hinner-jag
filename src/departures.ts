@@ -1,4 +1,5 @@
 import type { DepartureStatus } from "./types";
+import { assertNever } from "./utils";
 
 export function getDepartureStatusLabel(value: DepartureStatus): string {
   switch (value.kind) {
@@ -8,9 +9,7 @@ export function getDepartureStatusLabel(value: DepartureStatus): string {
       return `${value.delayMinutes} min försenad`;
     case "cancelled":
       return "Inställd";
+    default:
+      return assertNever(value);
   }
 }
-
-// 1. Delayminutes ska bara finnas på delayed för att endast försenade avgångar ska kunna visa sina försenade minutes.
-// 2. 2. Efterom att den kollar om kind är delayed, och endast delayed har delayedmins
-// 3. Skulle fått en TS error
