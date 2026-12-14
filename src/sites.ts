@@ -2,7 +2,9 @@ import type { Site, SavedSite } from "./types";
 
 export function createSavedSite(site: Site, mins: number): SavedSite {
   if (!isValidWalkingMinutes(mins)) {
-    throw new Error("Something went wrong!");
+    throw new Error(
+      "Gångtiden måste vara ett heltal mellan 0 och 120 minuter!",
+    );
   }
   return {
     ...site,
@@ -15,7 +17,9 @@ export function updateWalkingMinutes(
   newTime: number,
 ): SavedSite {
   if (!isValidWalkingMinutes(newTime)) {
-    throw new Error("Something went wrong!");
+    throw new Error(
+      "Gångtiden måste vara ett heltal mellan 0 och 120 minuter!",
+    );
   }
   return {
     ...savedSite,

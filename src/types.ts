@@ -45,3 +45,18 @@ export type WalkingPreferences = {
 };
 
 export type SavedSite = Site & WalkingPreferences;
+
+type OnTime = {
+  kind: "on-time";
+};
+
+type Delayed = {
+  kind: "delayed";
+  delayMinutes: number;
+};
+
+type Cancelled = {
+  kind: "cancelled";
+};
+
+export type DepartureStatus = OnTime | Delayed | Cancelled;
