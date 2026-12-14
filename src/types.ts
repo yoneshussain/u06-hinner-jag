@@ -17,11 +17,11 @@
 // Alla andra filer importerar sina typer härifrån, med import type.
 // När du ändrar en typ här visar kompilatorn varje ställe som måste följa med.
 
-// ---------- Exemplet ----------
-//
-// Startrepot innehåller ett enda litet exempel som går hela vägen från datan till sidan.
-// Det tar bara med id och titel. Följ ListItem genom parse.ts, main.ts och render.ts,
-// och byt sedan ut exemplet mot dina egna typer.
+// // ---------- Exemplet ----------
+// //
+// // Startrepot innehåller ett enda litet exempel som går hela vägen från datan till sidan.
+// // Det tar bara med id och titel. Följ ListItem genom parse.ts, main.ts och render.ts,
+// // och byt sedan ut exemplet mot dina egna typer.
 
 // En rad i listan.
 export type ListItem = {
@@ -34,3 +34,14 @@ export type ParsedList = {
   items: ListItem[];
   skipped: number;
 };
+
+type Site = {
+  id: number;
+  stationName: string;
+};
+
+type WalkingPreferences = {
+  walkingMinutes: number;
+};
+
+type SavedSite = Site & WalkingPreferences;

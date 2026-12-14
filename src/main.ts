@@ -54,9 +54,9 @@ function render(): void {
 type ButtonState = "idle" | "loading" | "success" | "error";
 
 const BUTTON_LABEL: Record<ButtonState, string> = {
-  idle: "Ladda data",
-  loading: "Laddar…",
-  success: "Klart!",
+  idle: "Sök",
+  loading: "Söker...",
+  success: "Klart",
   error: "Försök igen",
 };
 
