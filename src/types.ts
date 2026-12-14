@@ -35,12 +35,12 @@ export type ParsedList = {
   skipped: number;
 };
 
-type Site = {
+export type Site = {
   id: number;
   name: string;
 };
 
-type WalkingPreferences = {
+export type WalkingPreferences = {
   walkingMinutes: number;
 };
 
