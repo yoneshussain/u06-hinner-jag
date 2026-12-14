@@ -37,11 +37,11 @@ export type ParsedList = {
 
 type Site = {
   id: number;
-  stationName: string;
+  name: string;
 };
 
 type WalkingPreferences = {
   walkingMinutes: number;
 };
 
-type SavedSite = Site & WalkingPreferences;
+export type SavedSite = Site & WalkingPreferences;
