@@ -1,7 +1,7 @@
 import type { Site, SavedSite } from "./types";
 
 export function createSavedSite(site: Site, mins: number): SavedSite {
-  if (!isValidWalkingMinutes) {
+  if (!isValidWalkingMinutes(mins)) {
     throw new Error("Something went wrong!");
   }
   return {
@@ -14,7 +14,7 @@ export function updateWalkingMinutes(
   savedSite: SavedSite,
   newTime: number,
 ): SavedSite {
-  if (!isValidWalkingMinutes) {
+  if (!isValidWalkingMinutes(newTime)) {
     throw new Error("Something went wrong!");
   }
   return {
