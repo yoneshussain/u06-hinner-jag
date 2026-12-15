@@ -1,5 +1,5 @@
-import { fetchJson, urlFor, fetchDepartures, fetchSites } from "./api";
-import { parseList } from "./parse";
+import { fetchJson, urlFor, fetchSites } from "./api";
+import { parseList, parseSites } from "./parse";
 import { renderList } from "./render";
 import type { ListItem, Departure } from "./types";
 import "./style.css";
@@ -106,7 +106,7 @@ async function load(): Promise<void> {
 
 el.loadButton.addEventListener("click", () => void load());
 
-////// testing
+//////
 
 const dep1: Departure = {
   destination: "Skarpnäck",
@@ -142,14 +142,11 @@ console.log(formatDepartureTime(dep3.scheduledTime));
 console.log(calculateDelayMinutes(dep1.scheduledTime, dep1.expectedTime));
 console.log(calculateDelayMinutes(dep2.scheduledTime, dep2.expectedTime));
 
-async function testFunctions(): Promise<void> {
-  try {
-    const sites = await fetchSites();
-    console.log(sites);
-    console.log(await fetchDepartures(1));
-  } catch (error) {
-    console.log("Something went wrong:", error);
-  }
-}
+const sites = await fetchSites();
+const parsedSites = parseSites(sites);
 
-await testFunctions();
+console.log("Passed:", parsedSites.items.length);
+console.log("Skipped:", parsedSites.skipped);
+for (let i = 0; i < 5; i++) {
+  console.log(parsedSites.items[i]);
+}

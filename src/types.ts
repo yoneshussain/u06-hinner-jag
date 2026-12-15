@@ -35,6 +35,11 @@ export type ParsedList = {
   skipped: number;
 };
 
+export type ParsedResult<T> = {
+  items: T[];
+  skipped: number;
+};
+
 export type Site = {
   id: number;
   name: string;

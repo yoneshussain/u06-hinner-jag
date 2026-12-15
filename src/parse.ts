@@ -14,7 +14,7 @@
 // Ingen annan fil läser rådata. Allt innanför gränsen litar på typerna,
 // och behöver därför inte kontrollera något en gång till.
 
-import type { ListItem, ParsedList } from "./types";
+import type { ListItem, ParsedList, ParsedResult, Site } from "./types";
 
 // ---------- Exemplet ----------
 //
@@ -59,4 +59,51 @@ function parseItem(raw: unknown): ListItem | null {
 
   // Bara det appen använder följer med in. Resten av datan stannar utanför.
   return { id: raw.id, title: raw.title };
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+export function parseSite(raw: unknown): Site | null {
+  return isRecord(raw) &&
+    "id" in raw &&
+    typeof raw.id === "number" &&
+    Number.isSafeInteger(raw.id) &&
+    raw.id > 0 &&
+    "name" in raw &&
+    typeof raw.name === "string" &&
+    raw.name.trim() &&
+    raw.name.length > 0
+    ? { id: raw.id, name: raw.name }
+    : null;
+}
+
+export function parseItems<T>(
+  rawItems: unknown[],
+  parser: (raw: unknown) => T | null,
+): ParsedResult<T> {
+  const items: T[] = [];
+  let skipped = 0;
+
+  for (const rawItem of rawItems) {
+    const item = parser(rawItem);
+    if (item === null) {
+      skipped++;
+    } else {
+      items.push(item);
+    }
+  }
+  return {
+    items: items,
+    skipped: skipped,
+  };
+}
+
+export function parseSites(raw: unknown): ParsedResult<Site> {
+  if (!Array.isArray(raw)) {
+    throw new Error("Inkommande datan är ej en array!");
+  }
+
+  return parseItems(raw, parseSite);
 }
