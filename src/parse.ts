@@ -141,6 +141,8 @@ export function parseDeparture(raw: unknown): Departure | null {
     const scheduledTime = new Date(raw.scheduled).getTime();
     const expectedTime = new Date(raw.expected).getTime();
     const delayMinutes = calculateDelayMinutes(scheduledTime, expectedTime);
+    if (!Number.isFinite(scheduledTime) || !Number.isFinite(expectedTime))
+      return null;
 
     let status: DepartureStatus | null = null;
 
@@ -158,8 +160,6 @@ export function parseDeparture(raw: unknown): Departure | null {
     }
 
     if (status === null) return null;
-    if (!Number.isFinite(scheduledTime) || !Number.isFinite(expectedTime))
-      return null;
 
     return {
       destination: raw.destination,
@@ -185,3 +185,4 @@ export function parseDepartures(raw: unknown): ParsedResult<Departure> {
 
   return parseItems(raw.departures, parseDeparture);
 }
+
