@@ -135,9 +135,9 @@ const dep3: Departure = {
   status: { kind: "cancelled" },
 };
 
-console.log(getDepartureStatusLabel(dep1));
-console.log(getDepartureStatusLabel(dep2));
-console.log(getDepartureStatusLabel(dep3));
+console.log(getDepartureStatusLabel(dep1.status));
+console.log(getDepartureStatusLabel(dep2.status));
+console.log(getDepartureStatusLabel(dep3.status));
 console.log(formatDepartureTime(dep3.scheduledTime));
 console.log(calculateDelayMinutes(dep1.scheduledTime, dep1.expectedTime));
 console.log(calculateDelayMinutes(dep2.scheduledTime, dep2.expectedTime));

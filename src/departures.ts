@@ -1,16 +1,16 @@
-import type { Departure } from "./types";
+import type { DepartureStatus } from "./types";
 import { assertNever } from "./utils";
 
-export function getDepartureStatusLabel(value: Departure): string {
-  switch (value.status.kind) {
+export function getDepartureStatusLabel(value: DepartureStatus): string {
+  switch (value.kind) {
     case "on-time":
       return "I tid";
     case "delayed":
-      return `${value.status.delayMinutes} min försenad`;
+      return `${value.delayMinutes} min försenad`;
     case "cancelled":
       return "Inställd";
     default:
-      return assertNever(value.status);
+      return assertNever(value);
   }
 }
 
