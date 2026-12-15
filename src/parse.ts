@@ -123,11 +123,9 @@ export function parseDeparture(raw: unknown): Departure | null {
     "scheduled" in raw &&
     typeof raw.scheduled === "string" &&
     raw.scheduled.trim().length > 0 &&
-    Number.isFinite(raw.scheduled) &&
     "expected" in raw &&
     typeof raw.expected === "string" &&
     raw.expected.trim().length > 0 &&
-    Number.isFinite(raw.expected) &&
     "state" in raw &&
     typeof raw.state === "string" &&
     raw.state.trim().length > 0 &&
@@ -140,37 +138,28 @@ export function parseDeparture(raw: unknown): Departure | null {
     typeof raw.line.transport_mode === "string" &&
     raw.line.transport_mode.trim().length > 0
   ) {
+    const scheduledTime = Number(raw.scheduled);
+    const expectedTime = Number(raw.expected);
+    const delayMinutes = calculateDelayMinutes(scheduledTime, expectedTime);
+
     let status: DepartureStatus | null = null;
 
     if (raw.state === "CANCELLED") {
       status = { kind: "cancelled" };
     }
-    if (
-      raw.state === "EXPECTED" &&
-      calculateDelayMinutes(
-        new Date(raw.scheduled).getTime(),
-        new Date(raw.expected).getTime(),
-      ) <= 0
-    ) {
+    if (raw.state === "EXPECTED" && delayMinutes <= 0) {
       status = { kind: "on-time" };
     }
-    if (
-      raw.state === "EXPECTED" &&
-      calculateDelayMinutes(
-        new Date(raw.scheduled).getTime(),
-        new Date(raw.expected).getTime(),
-      ) > 0
-    ) {
+    if (raw.state === "EXPECTED" && delayMinutes > 0) {
       status = {
         kind: "delayed",
-        delayMinutes: calculateDelayMinutes(
-          new Date(raw.scheduled).getTime(),
-          new Date(raw.expected).getTime(),
-        ),
+        delayMinutes: delayMinutes,
       };
     }
 
     if (status === null) return null;
+    if (!Number.isFinite(scheduledTime) || !Number.isFinite(expectedTime))
+      return null;
 
     return {
       destination: raw.destination,
