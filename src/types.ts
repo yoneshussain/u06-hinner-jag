@@ -87,7 +87,6 @@ type Miss = {
 
 export type CatchResult = Catch | Rush | Miss | Cancelled;
 
-export type DepartureTiming = Pick<
-  Departure,
-  Readonly<"expectedTime" | "status">
+export type DepartureTiming = Readonly<
+  Pick<Departure, "expectedTime" | "status">
 >;

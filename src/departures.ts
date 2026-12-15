@@ -50,15 +50,13 @@ export function calculateCatchResult(
     calculateDelayMinutes(currentTime, departure.expectedTime) - walkingMinutes;
 
   if (margin >= 2) {
-    return { kind: "catch", marginMinutes: margin };
+    return { kind: "catch", marginMinutes: margin ? margin : 0 };
   }
   if (margin < 2 && margin >= 0) {
-    return { kind: "rush", marginMinutes: margin };
+    return { kind: "rush", marginMinutes: margin ? margin : 0 };
   }
-  if (margin < 0) {
-    return { kind: "miss", marginMinutes: margin };
-  }
-  return { kind: "miss", marginMinutes: margin };
+
+  return { kind: "miss", marginMinutes: margin ? margin : 0 };
 }
 
 export function getCatchResultLabel(catchResult: CatchResult): string {
@@ -71,5 +69,7 @@ export function getCatchResultLabel(catchResult: CatchResult): string {
       return "Missar";
     case "cancelled":
       return "Inställd";
+    default:
+      return assertNever(catchResult);
   }
 }
