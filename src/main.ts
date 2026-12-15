@@ -1,8 +1,13 @@
 import { fetchJson, urlFor } from "./api";
 import { parseList } from "./parse";
 import { renderList } from "./render";
-import type { ListItem } from "./types";
+import type { ListItem, Departure } from "./types";
 import "./style.css";
+import {
+  calculateDelayMinutes,
+  formatDepartureTime,
+  getDepartureStatusLabel,
+} from "./departures";
 
 // Vilken data som laddas: ?source=events (standard) | trasig | sl | broken
 // Vilken hållplats, när källan är sl: ?site=1002
@@ -100,3 +105,39 @@ async function load(): Promise<void> {
 // ---------- 4. Wiring – lyssna på vad användaren vill, anropa en action ----------
 
 el.loadButton.addEventListener("click", () => void load());
+
+//////
+
+const dep1: Departure = {
+  destination: "Skarpnäck",
+  lineNumber: "17",
+  transportMode: "METRO",
+  scheduledTime: new Date("2026-12-15T17:30:00").getTime(),
+  expectedTime: new Date("2026-12-15T17:30:00").getTime(),
+  status: { kind: "on-time" },
+};
+
+const dep2: Departure = {
+  destination: "Farsta Strand",
+  lineNumber: "18",
+  transportMode: "METRO",
+  scheduledTime: new Date("2026-12-15T17:40:00").getTime(),
+  expectedTime: new Date("2026-12-15T17:45:00").getTime(),
+  status: { kind: "delayed", delayMinutes: 5 },
+};
+
+const dep3: Departure = {
+  destination: "Hagsätra",
+  lineNumber: "19",
+  transportMode: "METRO",
+  scheduledTime: new Date("2026-12-15T17:45:00").getTime(),
+  expectedTime: new Date("2026-12-15T17:45:00").getTime(),
+  status: { kind: "cancelled" },
+};
+
+console.log(getDepartureStatusLabel(dep1));
+console.log(getDepartureStatusLabel(dep2));
+console.log(getDepartureStatusLabel(dep3));
+console.log(formatDepartureTime(dep3.scheduledTime));
+console.log(calculateDelayMinutes(dep1.scheduledTime, dep1.expectedTime));
+console.log(calculateDelayMinutes(dep2.scheduledTime, dep2.expectedTime));

@@ -60,3 +60,12 @@ type Cancelled = {
 };
 
 export type DepartureStatus = OnTime | Delayed | Cancelled;
+
+export type Departure = {
+  destination: string;
+  lineNumber: string;
+  transportMode: string;
+  scheduledTime: number;
+  expectedTime: number;
+  status: DepartureStatus;
+};
