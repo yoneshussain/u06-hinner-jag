@@ -69,3 +69,25 @@ export type Departure = {
   expectedTime: number;
   status: DepartureStatus;
 };
+
+type Catch = {
+  kind: "catch";
+  marginMinutes: number;
+};
+
+type Rush = {
+  kind: "rush";
+  marginMinutes: number;
+};
+
+type Miss = {
+  kind: "miss";
+  marginMinutes: number;
+};
+
+export type CatchResult = Catch | Rush | Miss | Cancelled;
+
+export type DepartureTiming = Pick<
+  Departure,
+  Readonly<"expectedTime" | "status">
+>;
