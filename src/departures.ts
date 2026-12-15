@@ -16,6 +16,7 @@ export function getDepartureStatusLabel(value: DepartureStatus): string {
 
 export function formatDepartureTime(timestamp: number): string {
   return new Date(timestamp).toLocaleTimeString("sv-SE", {
+    timeZone: "CET",
     hour: "2-digit",
     minute: "2-digit",
   });
