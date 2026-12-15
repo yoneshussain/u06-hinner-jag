@@ -24,7 +24,10 @@ function wait(ms: number): Promise<void> {
 
 // Svaret är unknown. TypeScript kan inte veta vad som kommer över nätet.
 // Det är din kod som ska kontrollera svaret innan resten av appen använder det.
-export async function fetchJson(url: string, latency: number): Promise<unknown> {
+export async function fetchJson(
+  url: string,
+  latency: number,
+): Promise<unknown> {
   await wait(latency);
 
   const response = await fetch(url);
@@ -39,4 +42,15 @@ export async function fetchJson(url: string, latency: number): Promise<unknown> 
 
   const data: unknown = await response.json();
   return data;
+}
+
+export async function fetchDepartures(siteId: number): Promise<unknown> {
+  return await fetchJson(
+    `https://transport.integration.sl.se/v1/sites/${siteId}/departures`,
+    500,
+  );
+}
+
+export async function fetchSites(): Promise<unknown> {
+  return await fetchJson("./../public/data/sites.json", 500);
 }
