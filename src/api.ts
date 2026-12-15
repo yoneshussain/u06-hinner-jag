@@ -52,5 +52,5 @@ export async function fetchDepartures(siteId: number): Promise<unknown> {
 }
 
 export async function fetchSites(): Promise<unknown> {
-  return await fetchJson("./../public/data/sites.json", 500);
+  return await fetchJson("/data/sites.json", 500);
 }
