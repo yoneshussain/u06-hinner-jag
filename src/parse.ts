@@ -14,7 +14,15 @@
 // Ingen annan fil läser rådata. Allt innanför gränsen litar på typerna,
 // och behöver därför inte kontrollera något en gång till.
 
-import type { ListItem, ParsedList, ParsedResult, Site } from "./types";
+import { calculateDelayMinutes } from "./departures";
+import type {
+  Departure,
+  DepartureStatus,
+  ListItem,
+  ParsedList,
+  ParsedResult,
+  Site,
+} from "./types";
 
 // ---------- Exemplet ----------
 //
@@ -73,8 +81,7 @@ export function parseSite(raw: unknown): Site | null {
     raw.id > 0 &&
     "name" in raw &&
     typeof raw.name === "string" &&
-    raw.name.trim() &&
-    raw.name.length > 0
+    raw.name.trim().length > 0
     ? { id: raw.id, name: raw.name }
     : null;
 }
@@ -106,4 +113,85 @@ export function parseSites(raw: unknown): ParsedResult<Site> {
   }
 
   return parseItems(raw, parseSite);
+}
+
+export function parseDeparture(raw: unknown): Departure | null {
+  if (
+    typeof raw === "object" &&
+    raw !== null &&
+    "destination" in raw &&
+    typeof raw.destination === "string" &&
+    raw.destination.trim().length > 0 &&
+    "scheduled" in raw &&
+    typeof raw.scheduled === "string" &&
+    raw.scheduled.trim().length > 0 &&
+    "expected" in raw &&
+    typeof raw.expected === "string" &&
+    raw.expected.trim().length > 0 &&
+    "state" in raw &&
+    typeof raw.state === "string" &&
+    raw.state.trim().length > 0 &&
+    "line" in raw &&
+    typeof raw.line === "object" &&
+    raw.line !== null &&
+    "designation" in raw.line &&
+    typeof raw.line.designation === "string" &&
+    raw.line.designation.trim().length > 0 &&
+    "transport_mode" in raw.line &&
+    typeof raw.line.transport_mode === "string" &&
+    raw.line.transport_mode.trim().length > 0
+  ) {
+    let status: DepartureStatus = { kind: "on-time" };
+
+    if (raw.state === "CANCELLED") {
+      status = { kind: "cancelled" };
+    }
+    if (
+      raw.state === "EXPECTED" &&
+      calculateDelayMinutes(
+        new Date(raw.scheduled).getTime(),
+        new Date(raw.expected).getTime(),
+      ) >= 0
+    ) {
+      status = { kind: "on-time" };
+    }
+    if (
+      raw.state === "EXPECTED" &&
+      calculateDelayMinutes(
+        new Date(raw.scheduled).getTime(),
+        new Date(raw.expected).getTime(),
+      ) < 0
+    ) {
+      status = {
+        kind: "delayed",
+        delayMinutes: calculateDelayMinutes(
+          new Date(raw.scheduled).getTime(),
+          new Date(raw.expected).getTime(),
+        ),
+      };
+    }
+
+    return {
+      destination: raw.destination,
+      lineNumber: raw.line.designation,
+      transportMode: raw.line.transport_mode,
+      scheduledTime: new Date(raw.scheduled).getTime(),
+      expectedTime: new Date(raw.expected).getTime(),
+      status: status,
+    };
+  } else {
+    return null;
+  }
+}
+
+export function parseDepartures(raw: unknown): ParsedResult<Departure> {
+  if (
+    !isRecord(raw) ||
+    !("departures" in raw) ||
+    !Array.isArray(raw.departures)
+  ) {
+    throw new Error("Inkommande datan är ej en array/giltig array!");
+  }
+
+  return parseItems(raw.departures, parseDeparture);
 }

@@ -1,5 +1,5 @@
-import { fetchJson, urlFor, fetchSites } from "./api";
-import { parseList, parseSites } from "./parse";
+import { fetchJson, urlFor, fetchSites, fetchDepartures } from "./api";
+import { parseDepartures, parseList, parseSites } from "./parse";
 import { renderList } from "./render";
 import type { ListItem, Departure } from "./types";
 import "./style.css";
@@ -150,3 +150,8 @@ console.log("Skipped:", parsedSites.skipped);
 for (let i = 0; i < 5; i++) {
   console.log(parsedSites.items[i]);
 }
+
+const departures = await fetchDepartures(parsedSites.items[5].id);
+const parsedDepartures = parseDepartures(departures);
+
+console.log(parsedDepartures);
