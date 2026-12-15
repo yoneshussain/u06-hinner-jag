@@ -138,8 +138,8 @@ export function parseDeparture(raw: unknown): Departure | null {
     typeof raw.line.transport_mode === "string" &&
     raw.line.transport_mode.trim().length > 0
   ) {
-    const scheduledTime = Number(raw.scheduled);
-    const expectedTime = Number(raw.expected);
+    const scheduledTime = new Date(raw.scheduled).getTime();
+    const expectedTime = new Date(raw.expected).getTime();
     const delayMinutes = calculateDelayMinutes(scheduledTime, expectedTime);
 
     let status: DepartureStatus | null = null;
@@ -165,8 +165,8 @@ export function parseDeparture(raw: unknown): Departure | null {
       destination: raw.destination,
       lineNumber: raw.line.designation,
       transportMode: raw.line.transport_mode,
-      scheduledTime: new Date(raw.scheduled).getTime(),
-      expectedTime: new Date(raw.expected).getTime(),
+      scheduledTime: scheduledTime,
+      expectedTime: expectedTime,
       status: status,
     };
   } else {
