@@ -117,23 +117,22 @@ export function parseSites(raw: unknown): ParsedResult<Site> {
 
 export function parseDeparture(raw: unknown): Departure | null {
   if (
-    typeof raw === "object" &&
-    raw !== null &&
-    "destination" in raw &&
+    isRecord(raw) &&
     typeof raw.destination === "string" &&
     raw.destination.trim().length > 0 &&
     "scheduled" in raw &&
     typeof raw.scheduled === "string" &&
     raw.scheduled.trim().length > 0 &&
+    Number.isFinite(raw.scheduled) &&
     "expected" in raw &&
     typeof raw.expected === "string" &&
     raw.expected.trim().length > 0 &&
+    Number.isFinite(raw.expected) &&
     "state" in raw &&
     typeof raw.state === "string" &&
     raw.state.trim().length > 0 &&
     "line" in raw &&
-    typeof raw.line === "object" &&
-    raw.line !== null &&
+    isRecord(raw.line) &&
     "designation" in raw.line &&
     typeof raw.line.designation === "string" &&
     raw.line.designation.trim().length > 0 &&
@@ -141,7 +140,7 @@ export function parseDeparture(raw: unknown): Departure | null {
     typeof raw.line.transport_mode === "string" &&
     raw.line.transport_mode.trim().length > 0
   ) {
-    let status: DepartureStatus = { kind: "on-time" };
+    let status: DepartureStatus | null = null;
 
     if (raw.state === "CANCELLED") {
       status = { kind: "cancelled" };
@@ -151,7 +150,7 @@ export function parseDeparture(raw: unknown): Departure | null {
       calculateDelayMinutes(
         new Date(raw.scheduled).getTime(),
         new Date(raw.expected).getTime(),
-      ) >= 0
+      ) <= 0
     ) {
       status = { kind: "on-time" };
     }
@@ -160,7 +159,7 @@ export function parseDeparture(raw: unknown): Departure | null {
       calculateDelayMinutes(
         new Date(raw.scheduled).getTime(),
         new Date(raw.expected).getTime(),
-      ) < 0
+      ) > 0
     ) {
       status = {
         kind: "delayed",
@@ -170,6 +169,8 @@ export function parseDeparture(raw: unknown): Departure | null {
         ),
       };
     }
+
+    if (status === null) return null;
 
     return {
       destination: raw.destination,
