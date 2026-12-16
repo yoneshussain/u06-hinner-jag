@@ -3,7 +3,7 @@
 // Filen tar emot ListItem, inte unknown. Den behöver inte fråga om titeln finns,
 // för gränsen har redan lovat det.
 
-import type { ListItem } from "./types";
+import type { ListItem, Site } from "./types";
 
 // ---------- Exemplet ----------
 
@@ -36,4 +36,24 @@ export function renderList(listEl: HTMLElement, items: ListItem[]): void {
   }
 
   listEl.replaceChildren(...items.map(itemToElement));
+}
+
+export function renderSiteResults(
+  listEl: HTMLElement,
+  sites: Site[],
+  onSelect: (site: Site) => void,
+): void {
+  sites.forEach((site) => {
+    const li: HTMLLIElement = document.createElement("li");
+    li.textContent = site.name;
+
+    const button: HTMLButtonElement = document.createElement("button");
+
+    button.textContent = "Välj";
+
+    button.addEventListener("click", () => {
+      onSelect(site);
+    });
+    listEl.replaceChildren(li, button);
+  });
 }

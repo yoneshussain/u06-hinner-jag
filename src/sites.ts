@@ -35,3 +35,13 @@ export function isValidWalkingMinutes(value: unknown): value is number {
     value <= 120
   );
 }
+
+export function searchSites(sites: Site[], query: string): Site[] {
+  const searchQuery = query.toLowerCase().trim();
+  if (searchQuery.length === 0) return [];
+  const searched = sites.filter((site) =>
+    site.name.toLowerCase().includes(searchQuery),
+  );
+
+  return searched.slice(0, 10);
+}

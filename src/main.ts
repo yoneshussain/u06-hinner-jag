@@ -1,13 +1,14 @@
 import { fetchJson, urlFor, fetchSites, fetchDepartures } from "./api";
 import { parseDepartures, parseList, parseSites } from "./parse";
 import { renderList } from "./render";
-import type { ListItem, Departure } from "./types";
+import type { ListItem, Departure, Site } from "./types";
 import "./style.css";
 import {
   calculateDelayMinutes,
   formatDepartureTime,
   getDepartureStatusLabel,
 } from "./departures";
+import { searchSites } from "./sites";
 
 // Vilken data som laddas: ?source=events (standard) | trasig | sl | broken
 // Vilken hållplats, när källan är sl: ?site=1002
@@ -31,23 +32,59 @@ function findButton(selector: string): HTMLButtonElement {
   return found;
 }
 
+function findInput(selector: string): HTMLInputElement {
+  const found = document.querySelector(selector);
+  if (!(found instanceof HTMLInputElement))
+    throw new Error(`${selector} är inte en input`);
+  return found;
+}
+
 const el = {
   loadButton: findButton("#load-button"),
   loadLabel: find(".load-button__label"),
   status: find("#status"),
-  list: find("#list"),
+  list: find("#site-results"),
+  input: findInput("#site-search"),
 };
 
 // ---------- 2. state – allt appen vet just nu ----------
 
 // state innehåller bara appens egna typer, aldrig unknown.
 // Exemplet vet väldigt lite. Vilka lägen kan din app vara i, och vad vet den i varje läge?
-const state: { items: ListItem[]; skipped: number } = {
-  items: [],
-  skipped: 0,
+const state: { sites: Site[]; selectedSite: Site | null } = {
+  sites: [],
+  selectedSite: null,
 };
 
 // ---------- 3. Actions – de enda funktionerna som ändrar något ----------
+
+async function loadSites() {
+  el.input.disabled = true;
+  setButtonState("loading");
+  el.loadLabel.textContent = "Laddar hållplatser...";
+  el.status.textContent = "Laddar hållplatser...";
+
+  try {
+    const sites = await fetchSites();
+    const parsedSites = parseSites(sites);
+
+    state.sites = parsedSites.items;
+
+    el.input.disabled = false;
+    setButtonState("idle");
+    el.loadLabel.textContent = "Sök hållplats";
+    el.status.textContent =
+      "Hållplatser laddade! Tryck på knappen för att söka på en avgång.";
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    setButtonState("error");
+    el.status.textContent = `Kunde inte ladda hållplatser. Försök igen genom att uppdatera sidan! (${message}).`;
+  }
+}
+
+function selectSite(site: Site) {
+  console.log(el.input.value);
+}
 
 // Ritar det som finns i state just nu.
 function render(): void {
@@ -105,6 +142,7 @@ async function load(): Promise<void> {
 // ---------- 4. Wiring – lyssna på vad användaren vill, anropa en action ----------
 
 el.loadButton.addEventListener("click", () => void load());
+document.addEventListener("DOMContentLoaded", () => void loadSites());
 
 //////
 

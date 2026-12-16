@@ -10,18 +10,27 @@
       <header class="app__header">
         <div>
           <h1 class="app__title">Hinner jag?</h1>
-          <p class="app__subtitle">Hinner du till tåget/bussen? Kolla upp det!</p>
+          <p class="app__subtitle">Hitta din hållplats</p>
         </div>
-        <button class="load-button" id="load-button" type="button" data-state="idle">
+        <input type="search" id="site-search" />
+
+        <button
+          class="load-button"
+          id="load-button"
+          type="button"
+          data-state="idle"
+        >
           <span class="load-button__icon" aria-hidden="true"></span>
           <span class="load-button__label">Sök</span>
         </button>
       </header>
 
-      <p class="status" id="status" role="status" aria-live="polite">Tryck på knappen för att söka på en avgång.</p>
+      <p class="status" id="status" role="status" aria-live="polite">
+        Tryck på knappen för att söka på en avgång.
+      </p>
 
       <!-- render.ts ritar listan här. Klasserna .events och .event finns i style.css. -->
-      <ul class="events" id="list" aria-label="Lista"></ul>
+      <ul class="events" id="site-results" aria-label="Lista"></ul>
     </main>
 
     <script type="module" src="/src/main.ts"></script>

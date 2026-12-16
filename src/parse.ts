@@ -183,16 +183,14 @@ function parseDepartureStatus(
     return { kind: "cancelled" };
   }
   if (
-    state === "EXPECTED" ||
-    state === "ATSTOP" ||
-    (state === "BOARDING" && delayMinutes <= 0)
+    (state === "EXPECTED" || state === "ATSTOP" || state === "BOARDING") &&
+    delayMinutes <= 0
   ) {
     return { kind: "on-time" };
   }
   if (
-    state === "EXPECTED" ||
-    state === "ATSTOP" ||
-    (state === "BOARDING" && delayMinutes > 0)
+    (state === "EXPECTED" || state === "ATSTOP" || state === "BOARDING") &&
+    delayMinutes > 0
   ) {
     return {
       kind: "delayed",
