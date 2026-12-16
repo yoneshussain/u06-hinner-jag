@@ -1,6 +1,6 @@
 import { fetchJson, urlFor, fetchSites, fetchDepartures } from "./api";
 import { parseDepartures, parseList, parseSites } from "./parse";
-import { renderList } from "./render";
+import { renderList, renderSiteResults } from "./render";
 import type { ListItem, Departure, Site } from "./types";
 import "./style.css";
 import {
@@ -83,7 +83,9 @@ async function loadSites() {
 }
 
 function selectSite(site: Site) {
-  console.log(el.input.value);
+  state.selectedSite = site;
+  el.status.textContent = `Vald hållplats: ${site.name}`;
+  el.input.value = "";
 }
 
 // Ritar det som finns i state just nu.
@@ -143,6 +145,10 @@ async function load(): Promise<void> {
 
 el.loadButton.addEventListener("click", () => void load());
 document.addEventListener("DOMContentLoaded", () => void loadSites());
+el.input.addEventListener("input", () => {
+  const result = searchSites(state.sites, el.input.value);
+  renderSiteResults(el.list, result, selectSite);
+});
 
 //////
 
