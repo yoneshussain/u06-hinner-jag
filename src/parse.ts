@@ -144,21 +144,10 @@ export function parseDeparture(raw: unknown): Departure | null {
     if (!Number.isFinite(scheduledTime) || !Number.isFinite(expectedTime))
       return null;
 
-    let status: DepartureStatus | null = null;
-
-    if (raw.state === "CANCELLED") {
-      status = { kind: "cancelled" };
-    }
-    if (raw.state === "EXPECTED" && delayMinutes <= 0) {
-      status = { kind: "on-time" };
-    }
-    if (raw.state === "EXPECTED" && delayMinutes > 0) {
-      status = {
-        kind: "delayed",
-        delayMinutes: delayMinutes,
-      };
-    }
-
+    const status: DepartureStatus | null = parseDepartureStatus(
+      raw.state,
+      delayMinutes,
+    );
     if (status === null) return null;
 
     return {
@@ -186,3 +175,30 @@ export function parseDepartures(raw: unknown): ParsedResult<Departure> {
   return parseItems(raw.departures, parseDeparture);
 }
 
+function parseDepartureStatus(
+  state: string,
+  delayMinutes: number,
+): DepartureStatus | null {
+  if (state === "CANCELLED") {
+    return { kind: "cancelled" };
+  }
+  if (
+    state === "EXPECTED" ||
+    state === "ATSTOP" ||
+    (state === "BOARDING" && delayMinutes <= 0)
+  ) {
+    return { kind: "on-time" };
+  }
+  if (
+    state === "EXPECTED" ||
+    state === "ATSTOP" ||
+    (state === "BOARDING" && delayMinutes > 0)
+  ) {
+    return {
+      kind: "delayed",
+      delayMinutes: delayMinutes,
+    };
+  }
+
+  return null;
+}
