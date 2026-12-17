@@ -131,6 +131,7 @@ function saveSelectedSite(): void {
     el.timeInput.value = "";
     const result = searchSites(state.sites, "");
     renderSiteResults(el.list, result, selectSite);
+    state.selectedSite = null;
 
     console.log(state);
   } catch (error) {
@@ -160,12 +161,12 @@ function setButtonState(buttonState: ButtonState): void {
 
   // "Klart!" är ett ögonblick: tillbaka till vila efter 1,5 sekunder.
   window.clearTimeout(resetTimer);
-  if (buttonState === "success" || buttonState === "error") {
+  if (buttonState === "success") {
     resetTimer = window.setTimeout(() => {
       setButtonState("idle");
       el.status.textContent = `Sök på en hållplats genom sökfältet. Tryck på "Välj" för att välja en hållplats och sedan "Spara hållplats" för att spara den.`;
       el.status.style.color = "#6b665e";
-    }, 7000);
+    }, 5000);
   }
 }
 

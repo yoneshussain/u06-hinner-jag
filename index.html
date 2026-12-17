@@ -3,51 +3,87 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#123c68" />
     <title>Hinner jag?</title>
   </head>
   <body>
     <main class="app">
       <header class="app__header">
-        <div>
-          <h1 class="app__title">Hinner jag?</h1>
-          <p class="app__subtitle">Hitta din hållplats</p>
+        <div class="brand">
+          <span class="brand__icon" aria-hidden="true"></span>
+          <div>
+            <h1 class="app__title">Hinner jag?</h1>
+            <p class="app__subtitle">Dina hållplatser, din gångtid.</p>
+          </div>
         </div>
-        <input
-          type="search"
-          id="site-search"
-          placeholder="Ex. Spånga Station"
-        />
-        <label for="site-search">Sök hållplats</label>
-        <input
-          type="number"
-          name="spara"
-          id="time-input"
-          placeholder="Ange gångtid"
-          min="0"
-          max="120"
-        />
-        <label for="time-input">Ange gångtid (0-120 minuter)</label>
-
-        <button
-          class="load-button save-button"
-          id="load-button"
-          type="button"
-          data-state="idle"
-        >
-          <span class="load-button__icon" aria-hidden="true"></span>
-          <span class="load-button__label">Spara hållplats</span>
-        </button>
       </header>
 
-      <p class="status" id="status" role="status" aria-live="polite"></p>
+      <div class="dashboard">
+        <section class="panel setup" aria-labelledby="setup-title">
+          <div class="panel__header">
+            <h2 id="setup-title">Lägg till hållplats</h2>
+            <p>Sök och välj en hållplats som du brukar resa från.</p>
+          </div>
 
-      <!-- render.ts ritar listan här. Klasserna .events och .event finns i style.css. -->
-      <ul class="events" id="site-results" aria-label="Hållplats lista"></ul>
-      <ul
-        class="events"
-        id="saved-sites"
-        aria-label="Sparade hållplatser lista"
-      ></ul>
+          <div class="field search-field">
+            <label for="site-search">Sök hållplats</label>
+            <div class="search-control">
+              <span class="search-icon" aria-hidden="true"></span>
+              <input
+                type="search"
+                id="site-search"
+                placeholder="T.ex. Spånga"
+                autocomplete="off"
+              />
+            </div>
+            <ul class="events" id="site-results" aria-label="Sökresultat"></ul>
+          </div>
+
+          <p class="status" id="status" role="status" aria-live="polite"></p>
+
+          <div class="save-section">
+            <div class="field">
+              <label for="time-input">Gångtid till hållplatsen</label>
+              <div class="time-control">
+                <input
+                  type="number"
+                  name="spara"
+                  id="time-input"
+                  placeholder="T.ex. 7"
+                  min="0"
+                  max="120"
+                  step="1"
+                  inputmode="numeric"
+                  aria-describedby="time-hint"
+                />
+                <span aria-hidden="true">min</span>
+              </div>
+              <small id="time-hint">0–120 minuter</small>
+            </div>
+            <button
+              class="load-button save-button"
+              id="load-button"
+              type="button"
+              data-state="idle"
+            >
+              <span class="load-button__icon" aria-hidden="true"></span>
+              <span class="load-button__label">Spara hållplats</span>
+            </button>
+          </div>
+        </section>
+
+        <section class="panel saved" aria-labelledby="saved-title">
+          <div class="panel__header">
+            <h2 id="saved-title">Mina hållplatser</h2>
+            <p>Här visas dina sparade hållplatser och gångtider.</p>
+          </div>
+          <ul
+            class="events"
+            id="saved-sites"
+            aria-label="Sparade hållplatser"
+          ></ul>
+        </section>
+      </div>
     </main>
 
     <script type="module" src="/src/main.ts"></script>

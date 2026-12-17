@@ -1,25 +1,20 @@
-/* Startrepo u06 – layout och färger från Händer i veckan (workshop v44).
-   Ändra, ta bort och lägg till som du vill. */
-
 :root {
-  --bg: #f6f4ef;
-  --surface: #ffffff;
-  --text: #1d1b18;
-  --muted: #6b665e;
-  --border: #e4e0d8;
-  --accent: #3b5bdb;
-  --on-accent: #ffffff;
-  --success: #2f9e44;
-  --error: #e03131;
-  --radius: 12px;
-
-  --cat-musik: #ae3ec9;
-  --cat-mat: #e8590c;
-  --cat-sport: #1971c2;
-  --cat-kultur: #2b8a3e;
-
+  color-scheme: light;
+  --bg: #f0f4f8;
+  --surface: #fff;
+  --text: #152b42;
+  --muted: #64748b;
+  --border: #dce5ee;
+  --accent: #185eac;
+  --accent-dark: #124a8b;
+  --accent-light: #edf5fd;
+  --success: #247449;
+  --error: #a53d3d;
+  --radius: 18px;
   font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-  line-height: 1.4;
+  line-height: 1.5;
+  font-synthesis: none;
+  -webkit-font-smoothing: antialiased;
 }
 
 * {
@@ -28,88 +23,265 @@
 
 body {
   margin: 0;
-  background: var(--bg);
+  min-height: 100vh;
+  background: linear-gradient(#123c68 0 174px, var(--bg) 174px);
   color: var(--text);
 }
 
-.visually-hidden {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
+button,
+input {
+  font: inherit;
 }
 
-/* ---------- Layout ---------- */
+button {
+  cursor: pointer;
+}
+
+button:focus-visible,
+input:focus-visible {
+  outline: 3px solid #68aaf3;
+  outline-offset: 3px;
+}
 
 .app {
-  max-width: 720px;
+  max-width: 1060px;
   margin: 0 auto;
-  padding: 32px 16px 64px;
+  padding: 32px 24px 64px;
 }
 
 .app__header {
+  margin-bottom: 30px;
+  color: #fff;
+}
+
+.brand {
   display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: flex-start;
-  gap: 16px;
-  margin-bottom: 24px;
+  align-items: center;
+  gap: 14px;
+}
+
+.brand__icon {
+  position: relative;
+  display: block;
+  flex: 0 0 52px;
+  height: 52px;
+  background: #ffffff19;
+  border: 1px solid #ffffff3d;
+  border-radius: 15px;
+}
+
+/* En enkel kollektivtrafiksymbol, ritad med CSS. */
+.brand__icon::before {
+  content: "";
+  position: absolute;
+  inset: 10px 12px 14px;
+  border: 2px solid #fff;
+  border-radius: 7px;
+  background: linear-gradient(#fff, #fff) center 8px / 18px 2px no-repeat;
+}
+
+.brand__icon::after {
+  content: "";
+  position: absolute;
+  width: 5px;
+  height: 5px;
+  left: 17px;
+  bottom: 20px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 13px 0 #fff, -2px 12px #fff, 15px 12px #fff;
 }
 
 .app__title {
   margin: 0;
-  font-size: 2rem;
+  font-size: clamp(1.7rem, 3vw, 2.2rem);
+  line-height: 1.15;
+  letter-spacing: -0.035em;
 }
 
 .app__subtitle {
   margin: 4px 0 0;
-  color: var(--muted);
+  color: #d2e3f5;
+  font-size: 0.92rem;
 }
 
-/* ---------- The load button – one look per data-state ---------- */
-/* JS sets data-state="idle | loading | success | error". CSS only draws it. */
+.dashboard {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 22px;
+}
+
+.panel {
+  min-width: 0;
+  padding: 26px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  box-shadow: 0 12px 28px #173a6010;
+}
+
+.panel__header {
+  margin-bottom: 24px;
+}
+
+.panel__header h2 {
+  margin: 0;
+  font-size: 1.28rem;
+  font-weight: 720;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+
+.panel__header p {
+  margin: 7px 0 0;
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.field {
+  display: grid;
+  gap: 7px;
+  min-width: 0;
+}
+
+.field label {
+  font-size: 0.87rem;
+  font-weight: 650;
+}
+
+.field small {
+  color: var(--muted);
+  font-size: 0.78rem;
+}
+
+.search-control,
+.time-control {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.field input {
+  width: 100%;
+  min-width: 0;
+  height: 50px;
+  padding: 0 14px;
+  border: 1px solid #c9d6e4;
+  border-radius: 10px;
+  background: #fbfcfe;
+  color: var(--text);
+  transition: background 160ms ease, border-color 160ms ease;
+}
+
+.field input:focus {
+  background: #fff;
+  border-color: var(--accent);
+}
+
+.field input::placeholder {
+  color: #75859a;
+}
+
+.field input:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+#site-search {
+  padding-left: 42px;
+}
+
+.search-icon {
+  position: absolute;
+  z-index: 1;
+  left: 16px;
+  top: 16px;
+  width: 13px;
+  height: 13px;
+  border: 2px solid #64748b;
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.search-icon::after {
+  content: "";
+  position: absolute;
+  width: 7px;
+  height: 2px;
+  background: #64748b;
+  right: -5px;
+  bottom: -3px;
+  transform: rotate(45deg);
+  border-radius: 2px;
+}
+
+#time-input {
+  padding-right: 64px;
+}
+
+.time-control > span {
+  position: absolute;
+  right: 16px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  pointer-events: none;
+}
+
+/* Statusens text och färg styrs fortfarande av main.ts. */
+.status {
+  margin: 18px 0;
+  padding: 12px 14px;
+  border: 1px solid #dde9f5;
+  border-left: 3px solid #8aacca;
+  border-radius: 9px;
+  background: #f2f7fc;
+  color: var(--muted);
+  font-size: 0.83rem;
+  overflow-wrap: anywhere;
+}
+
+.status:empty {
+  display: none;
+}
+
+.save-section {
+  display: grid;
+  gap: 16px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
 
 .load-button {
-  display: inline-flex;
+  display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 10px 18px;
-  border: 0;
-  border-radius: 999px;
+  justify-content: center;
+  gap: 9px;
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 16px;
   background: var(--accent);
-  color: var(--on-accent);
-  font: inherit;
-  font-weight: 600;
-  cursor: pointer;
+  border: 1px solid transparent;
+  border-radius: 10px;
+  color: #fff;
+  font-weight: 650;
+  transition: background 160ms ease, transform 100ms ease;
 }
 
-.load-button:focus-visible {
-  outline: 3px solid var(--text);
-  outline-offset: 2px;
+.load-button:hover:not(:disabled)[data-state="idle"] {
+  background: var(--accent-dark);
+}
+
+.load-button:active:not(:disabled) {
+  transform: translateY(1px);
 }
 
 .load-button:disabled {
-  cursor: progress;
-}
-
-/* A ring with one side missing – it only looks like a spinner once it spins. */
-.load-button__icon {
-  display: none;
-  width: 16px;
-  height: 16px;
-  border: 2px solid currentColor;
-  border-right-color: transparent;
-  border-radius: 50%;
+  cursor: wait;
 }
 
 .load-button[data-state="loading"] {
-  background: var(--muted);
-}
-
-.load-button[data-state="loading"] .load-button__icon {
-  display: inline-block;
+  background: #52718d;
 }
 
 .load-button[data-state="success"] {
@@ -120,95 +292,24 @@ body {
   background: var(--error);
 }
 
-/* ---------- Mjuk övergång mellan lägena ---------- */
-
-.load-button {
-  transition:
-    background-color 200ms ease,
-    transform 100ms ease;
-}
-
-.load-button:active:not(:disabled) {
-  transform: scale(0.96);
-}
-
-/* ---------- Snurra ikonen medan vi laddar ---------- */
-
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
-  }
+.load-button__icon {
+  display: none;
+  width: 16px;
+  height: 16px;
+  flex: 0 0 16px;
+  border: 2px solid currentColor;
+  border-right-color: transparent;
+  border-radius: 50%;
 }
 
 .load-button[data-state="loading"] .load-button__icon {
+  display: block;
   animation: spin 700ms linear infinite;
 }
 
-/* ---------- Filters ---------- */
-
-.filters {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 16px;
+@keyframes spin {
+  to { transform: rotate(360deg); }
 }
-
-.filters__categories {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin: 0;
-  padding: 0;
-  border: 0;
-}
-
-.filters__categories label {
-  position: relative;
-  padding: 6px 14px;
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  background: var(--surface);
-  cursor: pointer;
-}
-
-/* The radio button itself is invisible but still clickable and focusable. */
-.filters__categories input {
-  position: absolute;
-  inset: 0;
-  margin: 0;
-  opacity: 0;
-  cursor: pointer;
-}
-
-.filters__categories label:has(input:checked) {
-  border-color: var(--text);
-  background: var(--text);
-  color: var(--bg);
-}
-
-.filters__categories label:has(input:focus-visible) {
-  outline: 3px solid var(--accent);
-  outline-offset: 2px;
-}
-
-.filters__toggle {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--muted);
-  cursor: pointer;
-}
-
-/* ---------- Status line ---------- */
-
-.status {
-  margin: 0 0 12px;
-  color: var(--muted);
-}
-
-/* ---------- The list of events ---------- */
 
 .events {
   display: grid;
@@ -218,138 +319,149 @@ body {
   list-style: none;
 }
 
+/* Dölj sökresultat när sökfältet är tomt, även efter ett val.
+   Inga event eller ändringar i TypeScript behövs. */
+.search-field:has(#site-search:placeholder-shown) #site-results {
+  display: none;
+}
+
+#site-results {
+  max-height: 300px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 3px;
+  margin: -3px;
+  scrollbar-width: thin;
+  scrollbar-color: #b9c9d8 transparent;
+}
+
 .event {
-  display: grid;
-  grid-template-columns: 96px 1fr auto;
-  align-items: center;
-  gap: 16px;
-  padding: 14px 16px;
+  min-width: 0;
+  background: #fff;
   border: 1px solid var(--border);
-  border-left: 5px solid var(--cat, var(--muted));
-  border-radius: var(--radius);
-  background: var(--surface);
-}
-
-/* data-category on the <li> picks the colour. */
-.event[data-category="Musik"] {
-  --cat: var(--cat-musik);
-}
-.event[data-category="Mat"] {
-  --cat: var(--cat-mat);
-}
-.event[data-category="Sport"] {
-  --cat: var(--cat-sport);
-}
-.event[data-category="Kultur"] {
-  --cat: var(--cat-kultur);
-}
-
-.event__date {
-  display: flex;
-  flex-direction: column;
-}
-
-.event__day {
-  font-weight: 700;
-}
-
-.event__time {
-  color: var(--muted);
-  font-variant-numeric: tabular-nums;
+  border-radius: 12px;
+  padding: 14px;
+  animation: event-in 200ms ease-out backwards;
+  animation-delay: calc(min(var(--i, 0), 8) * 25ms);
 }
 
 .event__title {
   margin: 0;
-  font-size: 1.05rem;
+  font-size: 0.98rem;
+  font-weight: 650;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 
-.event__place {
-  margin: 2px 0 0;
-  color: var(--muted);
-  font-size: 0.9rem;
-}
-
-.event__meta {
+#site-results .event__body {
   display: flex;
-  flex-direction: column;
-  align-items: flex-end;
-  gap: 4px;
-  text-align: right;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
 }
 
-.event__category {
-  color: var(--cat);
-  font-size: 0.75rem;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
+#site-results .event {
+  background: #f8fafc;
+  padding: 10px 12px;
 }
 
-.event__price {
-  font-weight: 600;
+#site-results .event__title {
+  font-size: 0.88rem;
 }
 
-/* data-sold-out="true" greys the event out. */
-.event[data-sold-out="true"] {
-  opacity: 0.6;
+#site-results button {
+  flex: 0 0 auto;
+  min-height: 35px;
+  padding: 6px 15px;
+  background: var(--accent-light);
+  color: var(--accent-dark);
+  font-size: 0.8rem;
+  font-weight: 700;
+  border: 1px solid #d5e5f7;
+  border-radius: 8px;
 }
 
-.event[data-sold-out="true"] .event__price {
-  color: var(--error);
+#site-results button:hover {
+  background: #dbeafb;
+}
+
+#saved-sites .event {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 17px 15px;
+  background: #fbfdff;
+}
+
+/* Visuell markör för sparad hållplats, utan extra DOM-element. */
+#saved-sites .event::before {
+  content: "";
+  flex: 0 0 42px;
+  height: 42px;
+  border-radius: 12px;
+  background:
+    radial-gradient(circle, #185eac 0 2px, transparent 2.5px) center / 100% 100%,
+    radial-gradient(circle, transparent 0 8px, #185eac 8.5px 10px, transparent 10.5px) center / 100% 100%,
+    #e8f2fd;
+}
+
+#saved-sites .event__body {
+  min-width: 0;
+}
+
+#saved-sites p.event__title {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 0.83rem;
+  font-weight: 400;
 }
 
 .events__empty {
-  padding: 24px;
-  border: 1px dashed var(--border);
-  border-radius: var(--radius);
-  color: var(--muted);
+  padding: 22px 14px;
   text-align: center;
+  color: var(--muted);
+  border: 1px dashed #c9d6e4;
+  border-radius: 12px;
+  background: #f8fafc;
+  font-size: 0.88rem;
 }
 
-@media (max-width: 480px) {
-  .event {
-    grid-template-columns: 64px 1fr;
-  }
-
-  .event__meta {
-    grid-column: 2;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: center;
-  }
+#saved-sites .events__empty {
+  padding: 45px 16px;
 }
-
-/* ---------- Nya evenemang glider in ---------- */
-
-/* Varje rad har style="--i: 0", "--i: 1" … och väntar lite längre än den förra. */
 
 @keyframes event-in {
-  from {
-    opacity: 0;
-    transform: translateY(8px);
+  from { opacity: 0; transform: translateY(5px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@media (max-width: 720px) {
+  body {
+    background: linear-gradient(#123c68 0 145px, var(--bg) 145px);
+  }
+
+  .app {
+    padding: 24px 16px 40px;
+  }
+
+  .app__header {
+    margin-bottom: 24px;
+  }
+
+  .dashboard {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .panel {
+    padding: 21px;
   }
 }
 
-.event {
-  animation: event-in 300ms ease-out backwards;
-  animation-delay: calc(var(--i) * 40ms);
-}
-
-/* ---------- Respect people who have turned animations off ---------- */
-/* This one is done. It makes all your animations above almost instant
-   for anyone with "reduce motion" switched on in their system settings. */
-
 @media (prefers-reduced-motion: reduce) {
-  *,
-  *::before,
-  *::after {
+  *, *::before, *::after {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
-}
-
-/* Ett kort med bara en titel, som i startrepots exempel, får använda hela bredden. */
-.event__body:only-child {
-  grid-column: 1 / -1;
 }
