@@ -16,26 +16,39 @@
           type="search"
           id="site-search"
           placeholder="Ex. Spånga Station"
-          aria-label="Sök hållplatser"
         />
+        <label for="site-search">Sök hållplats</label>
+        <input
+          type="number"
+          name="spara"
+          id="time-input"
+          placeholder="Ange gångtid"
+          min="0"
+          max="120"
+          step="5"
+        />
+        <label for="time-input">Ange gångtid (0-120 minuter)</label>
 
         <button
-          class="load-button"
+          class="load-button save-button"
           id="load-button"
           type="button"
           data-state="idle"
         >
           <span class="load-button__icon" aria-hidden="true"></span>
-          <span class="load-button__label">Sök</span>
+          <span class="load-button__label">Spara hållplats</span>
         </button>
       </header>
 
-      <p class="status" id="status" role="status" aria-live="polite">
-        Tryck på knappen för att söka på en avgång.
-      </p>
+      <p class="status" id="status" role="status" aria-live="polite"></p>
 
       <!-- render.ts ritar listan här. Klasserna .events och .event finns i style.css. -->
-      <ul class="events" id="site-results" aria-label="Lista"></ul>
+      <ul class="events" id="site-results" aria-label="Hållplats lista"></ul>
+      <ul
+        class="events"
+        id="saved-sites"
+        aria-label="Sparade hållplatser lista"
+      ></ul>
     </main>
 
     <script type="module" src="/src/main.ts"></script>
