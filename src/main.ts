@@ -1,5 +1,5 @@
 import { fetchSites } from "./api";
-import { parseSites } from "./parse";
+import { parseSavedSitesJson, parseSites } from "./parse";
 import { renderSavedSites, renderSiteResults } from "./render";
 import type { SavedSite, Site } from "./types";
 import "./style.css";
@@ -31,6 +31,7 @@ const el = {
   loadButton: findButton("#load-button"),
   loadLabel: find(".load-button__label"),
   status: find("#status"),
+  localStatus: find("#status-ls"),
   list: find("#site-results"),
   savedList: find("#saved-sites"),
   input: findInput("#site-search"),
@@ -52,6 +53,34 @@ const state: {
 };
 
 // ---------- 3. Actions – de enda funktionerna som ändrar något ----------
+
+type ButtonState = "idle" | "loading" | "success" | "error";
+
+const BUTTON_LABEL: Record<ButtonState, string> = {
+  idle: "Spara hållplats",
+  loading: "Sparar…",
+  success: "Sparad!",
+  error: "Försök igen",
+};
+
+let resetTimer: number | undefined;
+
+// TypeScript säger bara vilket läge knappen är i. style.css bestämmer hur läget ser ut.
+function setButtonState(buttonState: ButtonState): void {
+  el.loadButton.dataset.state = buttonState;
+  el.loadLabel.textContent = BUTTON_LABEL[buttonState];
+  el.loadButton.disabled = buttonState === "loading";
+
+  // "Klart!" är ett ögonblick: tillbaka till vila efter 1,5 sekunder.
+  window.clearTimeout(resetTimer);
+  if (buttonState === "success") {
+    resetTimer = window.setTimeout(() => {
+      setButtonState("idle");
+      el.status.textContent = `Sök efter en hållplats och välj den i listan.`;
+      el.status.style.color = "#6b665e";
+    }, 5000);
+  }
+}
 
 async function loadSites() {
   el.input.disabled = true;
@@ -144,31 +173,36 @@ function saveSelectedSite(): void {
   }
 }
 
-type ButtonState = "idle" | "loading" | "success" | "error";
+function saveSites(): void {
+  if (state.savedSites.length === 0) return;
 
-const BUTTON_LABEL: Record<ButtonState, string> = {
-  idle: "Spara hållplats",
-  loading: "Sparar…",
-  success: "Sparad!",
-  error: "Försök igen",
-};
+  const sitesToSave = JSON.stringify(state.savedSites);
+  console.log(sitesToSave);
 
-let resetTimer: number | undefined;
+  try {
+    localStorage.setItem("savedSites", sitesToSave);
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
 
-// TypeScript säger bara vilket läge knappen är i. style.css bestämmer hur läget ser ut.
-function setButtonState(buttonState: ButtonState): void {
-  el.loadButton.dataset.state = buttonState;
-  el.loadLabel.textContent = BUTTON_LABEL[buttonState];
-  el.loadButton.disabled = buttonState === "loading";
+    el.status.textContent = `Det gick inte att spara i local storage: ${message}`;
+    el.status.style.color = "#912626";
+  }
+}
 
-  // "Klart!" är ett ögonblick: tillbaka till vila efter 1,5 sekunder.
-  window.clearTimeout(resetTimer);
-  if (buttonState === "success") {
-    resetTimer = window.setTimeout(() => {
-      setButtonState("idle");
-      el.status.textContent = `Sök efter en hållplats och välj den i listan.`;
-      el.status.style.color = "#6b665e";
-    }, 5000);
+function loadSavedSites(): void {
+  const loadSaved = localStorage.getItem("savedSites");
+
+  try {
+    const parsedSaved = parseSavedSitesJson(loadSaved);
+
+    state.savedSites = parsedSaved.items;
+
+    el.localStatus.textContent = "Laddat hållplatser från local storage.";
+    el.localStatus.style.color = "#366433";
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+
+    el.localStatus.textContent = `${message}`;
   }
 }
 
@@ -176,6 +210,7 @@ function setButtonState(buttonState: ButtonState): void {
 
 document.addEventListener("DOMContentLoaded", () => {
   loadSites();
+  loadSavedSites();
   const result = searchSites(state.sites, el.input.value);
   renderSiteResults(el.list, result, selectSite);
   renderSavedSites(el.savedList, state.savedSites);
@@ -191,54 +226,5 @@ el.input.addEventListener("input", () => {
 el.loadButton.addEventListener("click", () => {
   saveSelectedSite();
   renderSavedSites(el.savedList, state.savedSites);
+  saveSites();
 });
-
-//////
-
-// const dep1: Departure = {
-//   destination: "Skarpnäck",
-//   lineNumber: "17",
-//   transportMode: "METRO",
-//   scheduledTime: new Date("2026-12-15T17:30:00").getTime(),
-//   expectedTime: new Date("2026-12-15T17:30:00").getTime(),
-//   status: { kind: "on-time" },
-// };
-
-// const dep2: Departure = {
-//   destination: "Farsta Strand",
-//   lineNumber: "18",
-//   transportMode: "METRO",
-//   scheduledTime: new Date("2026-12-15T17:40:00").getTime(),
-//   expectedTime: new Date("2026-12-15T17:45:00").getTime(),
-//   status: { kind: "delayed", delayMinutes: 5 },
-// };
-
-// const dep3: Departure = {
-//   destination: "Hagsätra",
-//   lineNumber: "19",
-//   transportMode: "METRO",
-//   scheduledTime: new Date("2026-12-15T17:45:00").getTime(),
-//   expectedTime: new Date("2026-12-15T17:45:00").getTime(),
-//   status: { kind: "cancelled" },
-// };
-
-// console.log(getDepartureStatusLabel(dep1.status));
-// console.log(getDepartureStatusLabel(dep2.status));
-// console.log(getDepartureStatusLabel(dep3.status));
-// console.log(formatDepartureTime(dep3.scheduledTime));
-// console.log(calculateDelayMinutes(dep1.scheduledTime, dep1.expectedTime));
-// console.log(calculateDelayMinutes(dep2.scheduledTime, dep2.expectedTime));
-
-// const sites = await fetchSites();
-// const parsedSites = parseSites(sites);
-
-// console.log("Passed:", parsedSites.items.length);
-// console.log("Skipped:", parsedSites.skipped);
-// for (let i = 0; i < 5; i++) {
-//   console.log(parsedSites.items[i]);
-// }
-
-// const departures = await fetchDepartures(parsedSites.items[5].id);
-// const parsedDepartures = parseDepartures(departures);
-
-// console.log(parsedDepartures);

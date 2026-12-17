@@ -15,12 +15,14 @@
 // och behöver därför inte kontrollera något en gång till.
 
 import { calculateDelayMinutes } from "./departures";
+import { isValidWalkingMinutes } from "./sites";
 import type {
   Departure,
   DepartureStatus,
   ListItem,
   ParsedList,
   ParsedResult,
+  SavedSite,
   Site,
 } from "./types";
 
@@ -199,4 +201,58 @@ function parseDepartureStatus(
   }
 
   return null;
+}
+
+export function parseSavedSite(raw: unknown): SavedSite | null {
+  if (
+    !isRecord(raw) ||
+    !parseSite(raw) ||
+    !isValidWalkingMinutes(raw.walkingMinutes)
+  ) {
+    throw new Error(
+      "Det gick inte att ladda hållplatserna från LOCAL STORAGE!",
+    );
+  }
+
+  if (
+    isRecord(raw) &&
+    "id" in raw &&
+    typeof raw.id === "number" &&
+    Number.isSafeInteger(raw.id) &&
+    raw.id > 0 &&
+    "name" in raw &&
+    typeof raw.name === "string" &&
+    raw.name.trim().length > 0
+  ) {
+    return {
+      id: raw.id,
+      name: raw.name,
+      walkingMinutes: raw.walkingMinutes,
+    };
+  }
+  return null;
+}
+
+export function parseSavedSites(raw: unknown): ParsedResult<SavedSite> {
+  if (!isRecord(raw) || !Array.isArray(raw)) {
+    throw new Error("Inkommande datan är inte en array.");
+  }
+
+  return parseItems(raw, parseSavedSite);
+}
+
+export function parseSavedSitesJson(
+  raw: string | null,
+): ParsedResult<SavedSite> {
+  if (raw === null) {
+    throw new Error("Det finns ingen data att ladda.");
+  }
+
+  try {
+    return parseSavedSites(raw);
+  } catch {
+    throw new Error(
+      "Det gick inte att validera den datan som kommer från LOCALSTORAGE!",
+    );
+  }
 }
