@@ -3,7 +3,7 @@ import { parseSites } from "./parse";
 import { renderSavedSites, renderSiteResults } from "./render";
 import type { SavedSite, Site } from "./types";
 import "./style.css";
-import { createSavedSite, isValidWalkingMinutes, searchSites } from "./sites";
+import { createSavedSite, searchSites } from "./sites";
 
 // ---------- 1. el – alla delar av sidan som vi uppdaterar ----------
 
@@ -107,19 +107,6 @@ function saveSelectedSite(): void {
     return;
   }
 
-  if (
-    el.timeInput.value === null ||
-    el.timeInput.value === undefined ||
-    el.timeInput.value === "" ||
-    !isValidWalkingMinutes(el.timeInput.valueAsNumber)
-  ) {
-    setButtonState("error");
-    el.status.textContent =
-      "Vänligen ange gångtiden i minuter för att spara hållplatsen (0-120 minuter)";
-    el.status.style.color = "#912626";
-    return;
-  }
-
   const selectedSite = state.selectedSite;
   if (
     selectedSite !== null &&
@@ -132,16 +119,26 @@ function saveSelectedSite(): void {
     return;
   }
 
-  const walkingMinutes = el.timeInput.valueAsNumber;
+  try {
+    const walkingMinutes = el.timeInput.valueAsNumber;
+    const site = createSavedSite(selectedSite, walkingMinutes);
 
-  const site = createSavedSite(selectedSite, walkingMinutes);
+    state.savedSites.push(site);
 
-  state.savedSites.push(site);
+    setButtonState("success");
+    el.status.textContent = "Hållplatsen har sparats!";
+    el.status.style.color = "#366433";
+    el.timeInput.value = "";
+    const result = searchSites(state.sites, "");
+    renderSiteResults(el.list, result, selectSite);
 
-  setButtonState("success");
-  el.status.textContent = "Hållplatsen har sparats!";
-  el.status.style.color = "#366433";
-  console.log(state);
+    console.log(state);
+  } catch (error) {
+    setButtonState("error");
+    const message = error instanceof Error ? error.message : String(error);
+    el.status.textContent = `${message}`;
+    el.status.style.color = "#912626";
+  }
 }
 
 type ButtonState = "idle" | "loading" | "success" | "error";
@@ -168,7 +165,7 @@ function setButtonState(buttonState: ButtonState): void {
       setButtonState("idle");
       el.status.textContent = `Sök på en hållplats genom sökfältet. Tryck på "Välj" för att välja en hållplats och sedan "Spara hållplats" för att spara den.`;
       el.status.style.color = "#6b665e";
-    }, 2000);
+    }, 7000);
   }
 }
 
@@ -191,7 +188,6 @@ el.input.addEventListener("input", () => {
 el.loadButton.addEventListener("click", () => {
   saveSelectedSite();
   renderSavedSites(el.savedList, state.savedSites);
-  el.timeInput.value = "";
 });
 
 //////
