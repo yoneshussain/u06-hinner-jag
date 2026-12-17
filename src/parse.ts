@@ -109,7 +109,7 @@ export function parseItems<T>(
 
 export function parseSites(raw: unknown): ParsedResult<Site> {
   if (!Array.isArray(raw)) {
-    throw new Error("Inkommande datan är ej en array!");
+    throw new Error("Hållplatslistan har ett oväntat dataformat.");
   }
 
   return parseItems(raw, parseSite);
@@ -169,7 +169,7 @@ export function parseDepartures(raw: unknown): ParsedResult<Departure> {
     !("departures" in raw) ||
     !Array.isArray(raw.departures)
   ) {
-    throw new Error("Inkommande datan är ej en array/giltig array!");
+    throw new Error("Avgångslistan har ett oväntat dataformat.");
   }
 
   return parseItems(raw.departures, parseDeparture);

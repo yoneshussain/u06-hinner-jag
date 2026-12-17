@@ -56,8 +56,8 @@ const state: {
 async function loadSites() {
   el.input.disabled = true;
   setButtonState("loading");
-  el.loadLabel.textContent = "Laddar hållplatser...";
-  el.status.textContent = "Laddar hållplatser...";
+  el.loadLabel.textContent = "Läser in hållplatser…";
+  el.status.textContent = "Läser in hållplatser…";
 
   try {
     const sites = await fetchSites();
@@ -67,7 +67,7 @@ async function loadSites() {
 
     if (parsedSites.items.length === 0) {
       setButtonState("error");
-      el.status.textContent = `Det finns inga hållplatser att ladda!`;
+      el.status.textContent = `Inga hållplatser kunde läsas in. Ladda om sidan och försök igen.`;
       return;
     }
 
@@ -75,24 +75,24 @@ async function loadSites() {
       el.input.disabled = false;
       setButtonState("idle");
       el.loadLabel.textContent = "Spara hållplats";
-      el.status.innerText = `Hållplatser laddade!\nSök på en hållplats genom sökfältet. Tryck på "Välj" för att välja en hållplats och sedan "Spara hållplats" för att spara den. (Kunde inte ladda ${parsedSites.skipped})`;
+      el.status.innerText = `Vissa hållplatser kunde inte läsas in (${parsedSites.skipped} st.). Sök efter en hållplats och välj den i listan.`;
       return;
     }
 
     el.input.disabled = false;
     setButtonState("idle");
     el.loadLabel.textContent = "Spara hållplats";
-    el.status.innerText = `Hållplatser laddade!\nSök på en hållplats genom sökfältet. Tryck på "Välj" för att välja en hållplats och sedan "Spara hållplats" för att spara den.`;
+    el.status.innerText = `Sök efter en hållplats och välj den i listan.`;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     setButtonState("error");
-    el.status.textContent = `Kunde inte ladda hållplatser. Försök igen genom att uppdatera sidan! (${message}).`;
+    el.status.textContent = `Det gick inte att läsa in hållplatserna. Ladda om sidan och försök igen. (${message})`;
   }
 }
 
 function selectSite(site: Site) {
   state.selectedSite = site;
-  el.status.innerText = `Vald hållplats: ${site.name}\nSök på en hållplats genom sökfältet. Tryck på "Välj" för att välja en hållplats och sedan "Spara hållplats" för att spara den.`;
+  el.status.innerText = `Vald hållplats: ${site.name}\nAnge gångtiden i minuter och spara hållplatsen.`;
 
   el.input.value = "";
   console.log(state.selectedSite);
@@ -102,7 +102,7 @@ function saveSelectedSite(): void {
   if (state.selectedSite === null) {
     setButtonState("error");
     el.status.textContent =
-      "Vänligen välj en hållplats för att spara hållplatsen";
+      "Välj en hållplats i sökresultatet innan du sparar.";
     el.status.style.color = "#912626";
     return;
   }
@@ -114,7 +114,8 @@ function saveSelectedSite(): void {
     state.savedSites.some((site) => selectedSite.id === site.id)
   ) {
     setButtonState("error");
-    el.status.textContent = "Den valda hållplatsen är redan sparad";
+    el.status.textContent =
+      "Hållplatsen finns redan bland dina sparade hållplatser.";
     el.status.style.color = "#912626";
     return;
   }
@@ -126,7 +127,8 @@ function saveSelectedSite(): void {
     state.savedSites.push(site);
 
     setButtonState("success");
-    el.status.textContent = "Hållplatsen har sparats!";
+    el.status.textContent =
+      "Hållplatsen har lagts till under Mina hållplatser.";
     el.status.style.color = "#366433";
     el.timeInput.value = "";
     const result = searchSites(state.sites, "");
@@ -146,8 +148,8 @@ type ButtonState = "idle" | "loading" | "success" | "error";
 
 const BUTTON_LABEL: Record<ButtonState, string> = {
   idle: "Spara hållplats",
-  loading: "Sparar...",
-  success: "Hållplats sparad!",
+  loading: "Sparar…",
+  success: "Sparad!",
   error: "Försök igen",
 };
 
@@ -164,7 +166,7 @@ function setButtonState(buttonState: ButtonState): void {
   if (buttonState === "success") {
     resetTimer = window.setTimeout(() => {
       setButtonState("idle");
-      el.status.textContent = `Sök på en hållplats genom sökfältet. Tryck på "Välj" för att välja en hållplats och sedan "Spara hållplats" för att spara den.`;
+      el.status.textContent = `Sök efter en hållplats och välj den i listan.`;
       el.status.style.color = "#6b665e";
     }, 5000);
   }
@@ -183,7 +185,7 @@ el.input.addEventListener("input", () => {
   renderSiteResults(el.list, result, selectSite);
   setButtonState("idle");
   el.loadLabel.textContent = "Spara hållplats";
-  el.status.textContent = `Sök på en hållplats genom sökfältet. Tryck på "Välj" för att välja en hållplats och sedan "Spara hållplats" för att spara den.`;
+  el.status.textContent = `Sök efter en hållplats och välj den i listan.`;
   el.status.style.color = "#6b665e";
 });
 el.loadButton.addEventListener("click", () => {

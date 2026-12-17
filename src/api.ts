@@ -37,7 +37,7 @@ export async function fetchJson(
 
   // Vites utvecklingsserver svarar med index.html när en fil saknas. Det är inte data.
   if (!response.headers.get("content-type")?.includes("json")) {
-    throw new Error("svaret är inte JSON");
+    throw new Error("Svaret hade fel dataformat.");
   }
 
   const data: unknown = await response.json();

@@ -2,9 +2,7 @@ import type { Site, SavedSite } from "./types";
 
 export function createSavedSite(site: Site, mins: number): SavedSite {
   if (!isValidWalkingMinutes(mins)) {
-    throw new Error(
-      "Gångtiden måste vara ett heltal mellan 0 och 120 minuter!",
-    );
+    throw new Error("Ange en gångtid i hela minuter, mellan 0 och 120.");
   }
   return {
     ...site,
@@ -17,9 +15,7 @@ export function updateWalkingMinutes(
   newTime: number,
 ): SavedSite {
   if (!isValidWalkingMinutes(newTime)) {
-    throw new Error(
-      "Gångtiden måste vara ett heltal mellan 0 och 120 minuter!",
-    );
+    throw new Error("Ange en gångtid i hela minuter, mellan 0 och 120.");
   }
   return {
     ...savedSite,

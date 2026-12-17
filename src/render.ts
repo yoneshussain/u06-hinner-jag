@@ -56,7 +56,7 @@ function savedtoElement(site: SavedSite, index: number): HTMLLIElement {
   const minutes = document.createElement("p");
   minutes.className = "event__title";
   // textContent, inte innerHTML: texten kommer utifrån och ska aldrig tolkas som HTML.
-  minutes.textContent = `Gångtid: ${String(site.walkingMinutes)} minuter`;
+  minutes.textContent = `Gångtid: ${String(site.walkingMinutes)} min`;
 
   body.append(title, minutes);
   li.append(body);
@@ -72,7 +72,8 @@ export function renderSiteResults(
   if (sites.length === 0) {
     const empty = document.createElement("li");
     empty.className = "events__empty";
-    empty.textContent = "Hittade inga hållplatser";
+    empty.textContent =
+      "Inga hållplatser matchar din sökning. Prova ett annat namn.";
     listEl.replaceChildren(empty);
     return;
   }
@@ -89,7 +90,7 @@ export function renderSavedSites(
   if (sites.length === 0) {
     const empty = document.createElement("li");
     empty.className = "events__empty";
-    empty.textContent = "Inga sparade hållplatser";
+    empty.textContent = "Du har inga sparade hållplatser ännu.";
     listEl.replaceChildren(empty);
     return;
   }

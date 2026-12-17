@@ -37,9 +37,7 @@ export function calculateCatchResult(
   currentTime: number,
 ): CatchResult {
   if (!isValidWalkingMinutes(walkingMinutes)) {
-    throw new Error(
-      "Gångtiden måste vara ett heltal mellan 0 och 120 minuter!",
-    );
+    throw new Error("Ange en gångtid i hela minuter, mellan 0 och 120.");
   }
 
   if (departure.status.kind === "cancelled") {
