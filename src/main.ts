@@ -1,21 +1,9 @@
-import { fetchJson, urlFor, fetchSites, fetchDepartures } from "./api";
-import { parseDepartures, parseList, parseSites } from "./parse";
-import { renderList, renderSiteResults } from "./render";
-import type { ListItem, Departure, Site } from "./types";
+import { fetchSites } from "./api";
+import { parseSites } from "./parse";
+import { renderSiteResults } from "./render";
+import type { Site } from "./types";
 import "./style.css";
-import {
-  calculateDelayMinutes,
-  formatDepartureTime,
-  getDepartureStatusLabel,
-} from "./departures";
 import { searchSites } from "./sites";
-
-// Vilken data som laddas: ?source=events (standard) | trasig | sl | broken
-// Vilken hållplats, när källan är sl: ?site=1002
-// Hur långsamt nätet låtsas vara: ?latency=1500 (millisekunder, standard 800)
-const params = new URLSearchParams(location.search);
-const url = urlFor(params.get("source"), params.get("site") ?? "1002");
-const latency = Number(params.get("latency") ?? 800);
 
 // ---------- 1. el – alla delar av sidan som vi uppdaterar ----------
 
@@ -70,11 +58,23 @@ async function loadSites() {
 
     state.sites = parsedSites.items;
 
+    if (parsedSites.items.length === 0) {
+      setButtonState("error");
+      el.status.textContent = `Det finns inga hållplatser att ladda!`;
+    }
+
+    if (parsedSites.skipped > 0) {
+      el.input.disabled = false;
+      setButtonState("idle");
+      el.loadLabel.textContent = "Sök hållplats";
+      el.status.textContent = `Hållplatser laddade! Använd sökfältet för att söka på en avgång. (Kunde inte ladda ${parsedSites.skipped})`;
+    }
+
     el.input.disabled = false;
     setButtonState("idle");
     el.loadLabel.textContent = "Sök hållplats";
     el.status.textContent =
-      "Hållplatser laddade! Tryck på knappen för att söka på en avgång.";
+      "Hållplatser laddade! Använd sökfältet för att söka på en avgång.";
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     setButtonState("error");
@@ -86,15 +86,6 @@ function selectSite(site: Site) {
   state.selectedSite = site;
   el.status.textContent = `Vald hållplats: ${site.name}`;
   el.input.value = "";
-}
-
-// Ritar det som finns i state just nu.
-function render(): void {
-  renderList(el.list, state.items);
-
-  const skipped =
-    state.skipped > 0 ? ` ${state.skipped} gick inte att använda.` : "";
-  el.status.textContent = `Visar ${state.items.length} rader.${skipped}`;
 }
 
 type ButtonState = "idle" | "loading" | "success" | "error";
@@ -121,81 +112,61 @@ function setButtonState(buttonState: ButtonState): void {
   }
 }
 
-// Hela vägen, i tre rader: hämta utifrån, gå över gränsen, spara i state.
-async function load(): Promise<void> {
-  setButtonState("loading");
-
-  try {
-    const data = await fetchJson(url, latency); // utifrån: unknown
-    const parsed = parseList(data); // gränsen: unknown in, appens typer ut
-    state.items = parsed.items; // appen: härifrån litar vi på typerna
-    state.skipped = parsed.skipped;
-
-    render();
-    setButtonState("success");
-  } catch (error) {
-    // Det som kastas är också unknown.
-    const message = error instanceof Error ? error.message : String(error);
-    setButtonState("error");
-    el.status.textContent = `Kunde inte ladda data (${message}).`;
-  }
-}
-
 // ---------- 4. Wiring – lyssna på vad användaren vill, anropa en action ----------
 
-el.loadButton.addEventListener("click", () => void load());
 document.addEventListener("DOMContentLoaded", () => void loadSites());
 el.input.addEventListener("input", () => {
   const result = searchSites(state.sites, el.input.value);
   renderSiteResults(el.list, result, selectSite);
+  console.log(state.selectedSite);
 });
 
 //////
 
-const dep1: Departure = {
-  destination: "Skarpnäck",
-  lineNumber: "17",
-  transportMode: "METRO",
-  scheduledTime: new Date("2026-12-15T17:30:00").getTime(),
-  expectedTime: new Date("2026-12-15T17:30:00").getTime(),
-  status: { kind: "on-time" },
-};
+// const dep1: Departure = {
+//   destination: "Skarpnäck",
+//   lineNumber: "17",
+//   transportMode: "METRO",
+//   scheduledTime: new Date("2026-12-15T17:30:00").getTime(),
+//   expectedTime: new Date("2026-12-15T17:30:00").getTime(),
+//   status: { kind: "on-time" },
+// };
 
-const dep2: Departure = {
-  destination: "Farsta Strand",
-  lineNumber: "18",
-  transportMode: "METRO",
-  scheduledTime: new Date("2026-12-15T17:40:00").getTime(),
-  expectedTime: new Date("2026-12-15T17:45:00").getTime(),
-  status: { kind: "delayed", delayMinutes: 5 },
-};
+// const dep2: Departure = {
+//   destination: "Farsta Strand",
+//   lineNumber: "18",
+//   transportMode: "METRO",
+//   scheduledTime: new Date("2026-12-15T17:40:00").getTime(),
+//   expectedTime: new Date("2026-12-15T17:45:00").getTime(),
+//   status: { kind: "delayed", delayMinutes: 5 },
+// };
 
-const dep3: Departure = {
-  destination: "Hagsätra",
-  lineNumber: "19",
-  transportMode: "METRO",
-  scheduledTime: new Date("2026-12-15T17:45:00").getTime(),
-  expectedTime: new Date("2026-12-15T17:45:00").getTime(),
-  status: { kind: "cancelled" },
-};
+// const dep3: Departure = {
+//   destination: "Hagsätra",
+//   lineNumber: "19",
+//   transportMode: "METRO",
+//   scheduledTime: new Date("2026-12-15T17:45:00").getTime(),
+//   expectedTime: new Date("2026-12-15T17:45:00").getTime(),
+//   status: { kind: "cancelled" },
+// };
 
-console.log(getDepartureStatusLabel(dep1.status));
-console.log(getDepartureStatusLabel(dep2.status));
-console.log(getDepartureStatusLabel(dep3.status));
-console.log(formatDepartureTime(dep3.scheduledTime));
-console.log(calculateDelayMinutes(dep1.scheduledTime, dep1.expectedTime));
-console.log(calculateDelayMinutes(dep2.scheduledTime, dep2.expectedTime));
+// console.log(getDepartureStatusLabel(dep1.status));
+// console.log(getDepartureStatusLabel(dep2.status));
+// console.log(getDepartureStatusLabel(dep3.status));
+// console.log(formatDepartureTime(dep3.scheduledTime));
+// console.log(calculateDelayMinutes(dep1.scheduledTime, dep1.expectedTime));
+// console.log(calculateDelayMinutes(dep2.scheduledTime, dep2.expectedTime));
 
-const sites = await fetchSites();
-const parsedSites = parseSites(sites);
+// const sites = await fetchSites();
+// const parsedSites = parseSites(sites);
 
-console.log("Passed:", parsedSites.items.length);
-console.log("Skipped:", parsedSites.skipped);
-for (let i = 0; i < 5; i++) {
-  console.log(parsedSites.items[i]);
-}
+// console.log("Passed:", parsedSites.items.length);
+// console.log("Skipped:", parsedSites.skipped);
+// for (let i = 0; i < 5; i++) {
+//   console.log(parsedSites.items[i]);
+// }
 
-const departures = await fetchDepartures(parsedSites.items[5].id);
-const parsedDepartures = parseDepartures(departures);
+// const departures = await fetchDepartures(parsedSites.items[5].id);
+// const parsedDepartures = parseDepartures(departures);
 
-console.log(parsedDepartures);
+// console.log(parsedDepartures);
