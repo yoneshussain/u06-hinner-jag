@@ -204,37 +204,18 @@ function parseDepartureStatus(
 }
 
 export function parseSavedSite(raw: unknown): SavedSite | null {
-  if (
-    !isRecord(raw) ||
-    !parseSite(raw) ||
-    !isValidWalkingMinutes(raw.walkingMinutes)
-  ) {
-    throw new Error(
-      "Det gick inte att ladda hållplatserna från LOCAL STORAGE!",
-    );
+  if (!isRecord(raw) || !isValidWalkingMinutes(raw.walkingMinutes)) {
+    return null;
   }
 
-  if (
-    isRecord(raw) &&
-    "id" in raw &&
-    typeof raw.id === "number" &&
-    Number.isSafeInteger(raw.id) &&
-    raw.id > 0 &&
-    "name" in raw &&
-    typeof raw.name === "string" &&
-    raw.name.trim().length > 0
-  ) {
-    return {
-      id: raw.id,
-      name: raw.name,
-      walkingMinutes: raw.walkingMinutes,
-    };
-  }
-  return null;
+  const site = parseSite(raw);
+  if (site === null) return null;
+
+  return { ...site, walkingMinutes: raw.walkingMinutes };
 }
 
 export function parseSavedSites(raw: unknown): ParsedResult<SavedSite> {
-  if (!isRecord(raw) || !Array.isArray(raw)) {
+  if (!Array.isArray(raw)) {
     throw new Error("Inkommande datan är inte en array.");
   }
 
@@ -245,11 +226,11 @@ export function parseSavedSitesJson(
   raw: string | null,
 ): ParsedResult<SavedSite> {
   if (raw === null) {
-    throw new Error("Det finns ingen data att ladda.");
+    return parseSavedSites([]);
   }
 
   try {
-    return parseSavedSites(raw);
+    return parseSavedSites(JSON.parse(raw));
   } catch {
     throw new Error(
       "Det gick inte att validera den datan som kommer från LOCALSTORAGE!",

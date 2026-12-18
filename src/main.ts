@@ -154,6 +154,7 @@ function saveSelectedSite(): void {
     const site = createSavedSite(selectedSite, walkingMinutes);
 
     state.savedSites.push(site);
+    saveSites();
 
     setButtonState("success");
     el.status.textContent =
@@ -190,15 +191,21 @@ function saveSites(): void {
 }
 
 function loadSavedSites(): void {
-  const loadSaved = localStorage.getItem("savedSites");
-
   try {
+    const loadSaved = localStorage.getItem("savedSites");
     const parsedSaved = parseSavedSitesJson(loadSaved);
 
     state.savedSites = parsedSaved.items;
 
-    el.localStatus.textContent = "Laddat hållplatser från local storage.";
-    el.localStatus.style.color = "#366433";
+    if (parsedSaved.skipped > 0) {
+      el.localStatus.textContent = `Kunde inte ladda ${parsedSaved.skipped} sparade hållplatser från local storage.`;
+      return;
+    }
+
+    if (parsedSaved.items.length > 0) {
+      el.localStatus.textContent = `Laddat ${parsedSaved.items.length} hållplats(er) från local storage.`;
+      el.localStatus.style.color = "#366433";
+    }
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
 
@@ -226,5 +233,4 @@ el.input.addEventListener("input", () => {
 el.loadButton.addEventListener("click", () => {
   saveSelectedSite();
   renderSavedSites(el.savedList, state.savedSites);
-  saveSites();
 });
