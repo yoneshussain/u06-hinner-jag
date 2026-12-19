@@ -165,7 +165,7 @@ function departureToElement(
   departureTime.textContent = `Avgår: ${formatDepartureTime(departure.expectedTime)}`;
 
   const departureStatus = document.createElement("h2");
-  subtitle.textContent = `${getDepartureStatusLabel(departure.status)}`;
+  departureStatus.textContent = `${getDepartureStatusLabel(departure.status)}`;
 
   departureBody.append(title, subtitle, departureTime, departureStatus);
   li.append(departureBody);

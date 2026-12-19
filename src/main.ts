@@ -280,10 +280,12 @@ async function loadDepartures(site: SavedSite): Promise<void> {
       });
       setChooseButtonState("idle", button);
       button.textContent = "Visa avgångar";
+      renderDepartures(el.departureList, state.departures);
       el.departureStatus.innerText = `Vissa avgångar kunde inte läsas in (${parsedData.skipped} st.)`;
       return;
     }
 
+    renderDepartures(el.departureList, state.departures);
     state.savedSites.forEach((site) => {
       const allButtons = findButton(`#saved-${site.id}`);
       allButtons.disabled = false;
