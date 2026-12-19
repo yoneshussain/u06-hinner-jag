@@ -257,6 +257,7 @@ async function loadDepartures(site: SavedSite): Promise<void> {
   el.input.disabled = true;
 
   state.activeSavedSite = site;
+  el.depTitle.textContent = `Avgångar för ${site.name}`;
   el.departureList.innerHTML = "";
   state.departures = [];
 
@@ -287,7 +288,6 @@ async function loadDepartures(site: SavedSite): Promise<void> {
       el.loadButton.disabled = false;
       el.input.disabled = false;
 
-      el.depTitle.textContent = `Avgångar för ${site.name}`;
       setChooseButtonState("idle", button);
       button.textContent = "Visa avgångar";
       renderDepartures(el.departureList, state.departures);
@@ -305,7 +305,6 @@ async function loadDepartures(site: SavedSite): Promise<void> {
 
     setChooseButtonState("idle", button);
     button.textContent = "Visa avgångar";
-    el.depTitle.textContent = `Avgångar för ${site.name}`;
     el.departureStatus.innerText = `Avgångar laddade!`;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
