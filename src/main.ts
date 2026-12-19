@@ -1,7 +1,7 @@
-import { fetchSites } from "./api";
-import { parseSavedSitesJson, parseSites } from "./parse";
+import { fetchDepartures, fetchSites } from "./api";
+import { parseDepartures, parseSavedSitesJson, parseSites } from "./parse";
 import { renderSavedSites, renderSiteResults } from "./render";
-import type { SavedSite, Site } from "./types";
+import type { Departure, SavedSite, Site } from "./types";
 import "./style.css";
 import { createSavedSite, searchSites } from "./sites";
 
@@ -32,8 +32,10 @@ const el = {
   loadLabel: find(".load-button__label"),
   status: find("#status"),
   localStatus: find("#status-ls"),
+  departureStatus: find("#departures-status"),
   list: find("#site-results"),
   savedList: find("#saved-sites"),
+  departureList: find("#departure-list"),
   input: findInput("#site-search"),
   timeInput: findInput("#time-input"),
 };
@@ -46,10 +48,14 @@ const state: {
   sites: Site[];
   selectedSite: Site | null;
   savedSites: SavedSite[];
+  activeSavedSite: SavedSite | null;
+  departures: Departure[];
 } = {
   sites: [],
   selectedSite: null,
   savedSites: [],
+  activeSavedSite: null,
+  departures: [],
 };
 
 // ---------- 3. Actions – de enda funktionerna som ändrar något ----------
@@ -60,6 +66,13 @@ const BUTTON_LABEL: Record<ButtonState, string> = {
   idle: "Spara hållplats",
   loading: "Sparar…",
   success: "Sparad!",
+  error: "Försök igen",
+};
+
+const SAVE_LABEL: Record<ButtonState, string> = {
+  idle: "Visa avgångar",
+  loading: "Laddar avgångar…",
+  success: "Klart!",
   error: "Försök igen",
 };
 
@@ -78,6 +91,26 @@ function setButtonState(buttonState: ButtonState): void {
       setButtonState("idle");
       el.status.textContent = `Sök efter en hållplats och välj den i listan.`;
       el.status.style.color = "#6b665e";
+    }, 5000);
+  }
+}
+
+function setChooseButtonState(
+  buttonState: ButtonState,
+  button: HTMLButtonElement,
+): void {
+  button.dataset.state = buttonState;
+  button.textContent = SAVE_LABEL[buttonState];
+  button.disabled = buttonState === "loading";
+  el.departureStatus.textContent = `Laddar avgångar...`;
+
+  // "Klart!" är ett ögonblick: tillbaka till vila efter 1,5 sekunder.
+  window.clearTimeout(resetTimer);
+  if (buttonState === "success") {
+    resetTimer = window.setTimeout(() => {
+      setButtonState("idle");
+      el.departureStatus.textContent = `Välj en hållplats för att visa avgångarna för den hållplatsen.`;
+      el.departureStatus.style.color = "#6b665e";
     }, 5000);
   }
 }
@@ -153,8 +186,10 @@ function saveSelectedSite(): void {
     const walkingMinutes = el.timeInput.valueAsNumber;
     const site = createSavedSite(selectedSite, walkingMinutes);
 
-    state.savedSites.push(site);
-    saveSites();
+    const sitesToSave = state.savedSites;
+    const newSavedSites = [...sitesToSave, site];
+    saveSites(newSavedSites);
+    state.savedSites = newSavedSites;
 
     setButtonState("success");
     el.status.textContent =
@@ -174,20 +209,13 @@ function saveSelectedSite(): void {
   }
 }
 
-function saveSites(): void {
-  if (state.savedSites.length === 0) return;
+function saveSites(sites: SavedSite[]): void {
+  if (sites.length === 0) return;
 
-  const sitesToSave = JSON.stringify(state.savedSites);
+  const sitesToSave = JSON.stringify(sites);
   console.log(sitesToSave);
 
-  try {
-    localStorage.setItem("savedSites", sitesToSave);
-  } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-
-    el.status.textContent = `Det gick inte att spara i local storage: ${message}`;
-    el.status.style.color = "#912626";
-  }
+  localStorage.setItem("savedSites", sitesToSave);
 }
 
 function loadSavedSites(): void {
@@ -210,6 +238,46 @@ function loadSavedSites(): void {
     const message = error instanceof Error ? error.message : String(error);
 
     el.localStatus.textContent = `${message}`;
+  }
+}
+
+async function loadDepartures(site: SavedSite): Promise<void> {
+  const button = findButton(`saved-${site.id}`);
+  const allButtons = findButton(`.save-button`);
+  setChooseButtonState("loading", button);
+  allButtons.disabled = true;
+
+  state.activeSavedSite = site;
+  el.departureList.innerHTML = "";
+
+  try {
+    const data = await fetchDepartures(site.id);
+    const parsedData = parseDepartures(data);
+
+    state.departures = parsedData.items;
+
+    if (parsedData.items.length === 0) {
+      setChooseButtonState("error", button);
+      el.departureStatus.textContent = `Inga avgångar kunde läsas in. Försök igen.`;
+      return;
+    }
+
+    if (parsedData.skipped > 0) {
+      allButtons.disabled = false;
+      setChooseButtonState("idle", button);
+      button.textContent = "Visa avgångar";
+      el.departureStatus.innerText = `Vissa avgångar kunde inte läsas in (${parsedData.skipped} st.)`;
+      return;
+    }
+
+    allButtons.disabled = false;
+    setChooseButtonState("idle", button);
+    button.textContent = "Visa avgångar";
+    el.departureStatus.innerText = `Avgångar laddade!`;
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    setChooseButtonState("error", button);
+    el.departureStatus.textContent = `Det gick inte att läsa in hållplatserna. Ladda om sidan och försök igen. (${message})`;
   }
 }
 

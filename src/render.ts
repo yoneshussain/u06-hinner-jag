@@ -39,7 +39,11 @@ function itemToElement(
   return li;
 }
 
-function savedtoElement(site: SavedSite, index: number): HTMLLIElement {
+function savedtoElement(
+  site: SavedSite,
+  index: number,
+  onSelect: (site: SavedSite) => void,
+): HTMLLIElement {
   const li = document.createElement("li");
   li.className = "event";
   // --i är radens plats i listan. style.css använder den för att låta raderna glida in en i taget.
@@ -47,6 +51,8 @@ function savedtoElement(site: SavedSite, index: number): HTMLLIElement {
 
   const body = document.createElement("div");
   body.className = "event__body";
+  const innerBody = document.createElement("div");
+  innerBody.className = "event__innerbody";
 
   const title = document.createElement("h2");
   title.className = "event__title";
@@ -58,7 +64,19 @@ function savedtoElement(site: SavedSite, index: number): HTMLLIElement {
   // textContent, inte innerHTML: texten kommer utifrån och ska aldrig tolkas som HTML.
   minutes.textContent = `Gångtid: ${String(site.walkingMinutes)} min`;
 
-  body.append(title, minutes);
+  const button: HTMLButtonElement = document.createElement("button");
+
+  button.textContent = "Visa avgångar";
+  button.setAttribute("id", `saved-${site.id}`);
+  button.classList.add("save-button");
+
+  button.addEventListener("click", () => {
+    onSelect(site);
+  });
+
+  innerBody.append(title, minutes);
+  body.append(innerBody);
+  body.append(button);
   li.append(body);
 
   return li;
@@ -86,6 +104,7 @@ export function renderSiteResults(
 export function renderSavedSites(
   listEl: HTMLElement,
   sites: SavedSite[],
+  onSelect: (site: SavedSite) => void,
 ): void {
   if (sites.length === 0) {
     const empty = document.createElement("li");
@@ -119,6 +138,13 @@ export function renderSavedSites(
   // });
 
   listEl.replaceChildren(
-    ...sites.map((site, index) => savedtoElement(site, index)),
+    ...sites.map((site, index) => savedtoElement(site, index, onSelect)),
   );
+}
+
+function departureToElement(
+  departure: Departure,
+  index: number
+): HTMLLIElement {
+  
 }
