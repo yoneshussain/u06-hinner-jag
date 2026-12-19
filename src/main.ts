@@ -252,6 +252,7 @@ async function loadDepartures(site: SavedSite): Promise<void> {
     const allButtons = findButton(`#saved-${site.id}`);
     allButtons.disabled = true;
   });
+  el.loadButton.disabled = true;
 
   state.activeSavedSite = site;
   el.departureList.innerHTML = "";
@@ -270,6 +271,8 @@ async function loadDepartures(site: SavedSite): Promise<void> {
         const allButtons = findButton(`#saved-${site.id}`);
         allButtons.disabled = false;
       });
+      el.loadButton.disabled = false;
+
       return;
     }
 
@@ -278,6 +281,8 @@ async function loadDepartures(site: SavedSite): Promise<void> {
         const allButtons = findButton(`#saved-${site.id}`);
         allButtons.disabled = false;
       });
+      el.loadButton.disabled = false;
+
       setChooseButtonState("idle", button);
       button.textContent = "Visa avgångar";
       renderDepartures(el.departureList, state.departures);
@@ -290,6 +295,8 @@ async function loadDepartures(site: SavedSite): Promise<void> {
       const allButtons = findButton(`#saved-${site.id}`);
       allButtons.disabled = false;
     });
+    el.loadButton.disabled = false;
+
     setChooseButtonState("idle", button);
     button.textContent = "Visa avgångar";
     el.departureStatus.innerText = `Avgångar laddade!`;
@@ -300,6 +307,8 @@ async function loadDepartures(site: SavedSite): Promise<void> {
       const allButtons = findButton(`#saved-${site.id}`);
       allButtons.disabled = false;
     });
+    el.loadButton.disabled = false;
+
     el.departureStatus.textContent = `Det gick inte att läsa in hållplatserna. Ladda om sidan och försök igen. (${message})`;
   }
 }
