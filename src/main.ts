@@ -1,6 +1,10 @@
 import { fetchDepartures, fetchSites } from "./api";
 import { parseDepartures, parseSavedSitesJson, parseSites } from "./parse";
-import { renderSavedSites, renderSiteResults } from "./render";
+import {
+  renderDepartures,
+  renderSavedSites,
+  renderSiteResults,
+} from "./render";
 import type { Departure, SavedSite, Site } from "./types";
 import "./style.css";
 import { createSavedSite, searchSites } from "./sites";
@@ -108,7 +112,7 @@ function setChooseButtonState(
   window.clearTimeout(resetTimer);
   if (buttonState === "success") {
     resetTimer = window.setTimeout(() => {
-      setButtonState("idle");
+      setChooseButtonState("idle", button);
       el.departureStatus.textContent = `Välj en hållplats för att visa avgångarna för den hållplatsen.`;
       el.departureStatus.style.color = "#6b665e";
     }, 5000);
@@ -243,12 +247,15 @@ function loadSavedSites(): void {
 
 async function loadDepartures(site: SavedSite): Promise<void> {
   const button = findButton(`#saved-${site.id}`);
-  const allButtons = findButton(`.departure-button`);
   setChooseButtonState("loading", button);
-  allButtons.disabled = true;
+  state.savedSites.forEach((site) => {
+    const allButtons = findButton(`#saved-${site.id}`);
+    allButtons.disabled = true;
+  });
 
   state.activeSavedSite = site;
   el.departureList.innerHTML = "";
+  state.departures = [];
 
   try {
     const data = await fetchDepartures(site.id);
@@ -259,24 +266,38 @@ async function loadDepartures(site: SavedSite): Promise<void> {
     if (parsedData.items.length === 0) {
       setChooseButtonState("error", button);
       el.departureStatus.textContent = `Inga avgångar kunde läsas in. Försök igen.`;
+      state.savedSites.forEach((site) => {
+        const allButtons = findButton(`#saved-${site.id}`);
+        allButtons.disabled = false;
+      });
       return;
     }
 
     if (parsedData.skipped > 0) {
-      allButtons.disabled = false;
+      state.savedSites.forEach((site) => {
+        const allButtons = findButton(`#saved-${site.id}`);
+        allButtons.disabled = false;
+      });
       setChooseButtonState("idle", button);
       button.textContent = "Visa avgångar";
       el.departureStatus.innerText = `Vissa avgångar kunde inte läsas in (${parsedData.skipped} st.)`;
       return;
     }
 
-    allButtons.disabled = true;
+    state.savedSites.forEach((site) => {
+      const allButtons = findButton(`#saved-${site.id}`);
+      allButtons.disabled = false;
+    });
     setChooseButtonState("idle", button);
     button.textContent = "Visa avgångar";
     el.departureStatus.innerText = `Avgångar laddade!`;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
     setChooseButtonState("error", button);
+    state.savedSites.forEach((site) => {
+      const allButtons = findButton(`#saved-${site.id}`);
+      allButtons.disabled = false;
+    });
     el.departureStatus.textContent = `Det gick inte att läsa in hållplatserna. Ladda om sidan och försök igen. (${message})`;
   }
 }
@@ -289,6 +310,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const result = searchSites(state.sites, el.input.value);
   renderSiteResults(el.list, result, selectSite);
   renderSavedSites(el.savedList, state.savedSites, loadDepartures);
+  renderDepartures(el.departureList, state.departures);
 });
 el.input.addEventListener("input", () => {
   const result = searchSites(state.sites, el.input.value);

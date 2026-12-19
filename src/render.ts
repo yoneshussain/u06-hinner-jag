@@ -3,7 +3,8 @@
 // Filen tar emot ListItem, inte unknown. Den behöver inte fråga om titeln finns,
 // för gränsen har redan lovat det.
 
-import type { Site, SavedSite } from "./types";
+import { formatDepartureTime, getDepartureStatusLabel } from "./departures";
+import type { Site, SavedSite, Departure } from "./types";
 
 // ---------- Exemplet ----------
 
@@ -20,7 +21,7 @@ function itemToElement(
   const body = document.createElement("div");
   body.className = "event__body";
 
-  const title = document.createElement("h2");
+  const title = document.createElement("h1");
   title.className = "event__title";
   // textContent, inte innerHTML: texten kommer utifrån och ska aldrig tolkas som HTML.
   title.textContent = item.name;
@@ -54,7 +55,7 @@ function savedtoElement(
   const innerBody = document.createElement("div");
   innerBody.className = "event__innerbody";
 
-  const title = document.createElement("h2");
+  const title = document.createElement("h1");
   title.className = "event__title";
   // textContent, inte innerHTML: texten kommer utifrån och ska aldrig tolkas som HTML.
   title.textContent = site.name;
@@ -144,7 +145,49 @@ export function renderSavedSites(
 
 function departureToElement(
   departure: Departure,
-  index: number
+  index: number,
 ): HTMLLIElement {
+  const li = document.createElement("li");
+  li.className = "event";
+  // --i är radens plats i listan. style.css använder den för att låta raderna glida in en i taget.
+  li.style.setProperty("--i", String(index));
 
+  const departureBody = document.createElement("div");
+  departureBody.className = "event__body";
+
+  const title = document.createElement("h1");
+  title.textContent = `${departure.lineNumber} ─ ${departure.destination}`;
+
+  const subtitle = document.createElement("h2");
+  subtitle.textContent = `${departure.transportMode}`;
+
+  const departureTime = document.createElement("h1");
+  departureTime.textContent = `Avgår: ${formatDepartureTime(departure.expectedTime)}`;
+
+  const departureStatus = document.createElement("h2");
+  subtitle.textContent = `${getDepartureStatusLabel(departure.status)}`;
+
+  departureBody.append(title, subtitle, departureTime, departureStatus);
+  li.append(departureBody);
+
+  return li;
+}
+
+export function renderDepartures(
+  listEl: HTMLElement,
+  departures: Departure[],
+): void {
+  if (departures.length === 0) {
+    const empty = document.createElement("li");
+    empty.className = "events__empty";
+    empty.textContent = "Det finns inga avgångar att ladda.";
+    listEl.replaceChildren(empty);
+    return;
+  }
+
+  listEl.replaceChildren(
+    ...departures.map((departure, index) =>
+      departureToElement(departure, index),
+    ),
+  );
 }
