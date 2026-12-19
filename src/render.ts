@@ -68,7 +68,7 @@ function savedtoElement(
 
   button.textContent = "Visa avgångar";
   button.setAttribute("id", `saved-${site.id}`);
-  button.classList.add("save-button");
+  button.classList.add("departure-button");
 
   button.addEventListener("click", () => {
     onSelect(site);
@@ -146,5 +146,5 @@ function departureToElement(
   departure: Departure,
   index: number
 ): HTMLLIElement {
-  
+
 }

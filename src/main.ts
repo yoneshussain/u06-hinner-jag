@@ -242,8 +242,8 @@ function loadSavedSites(): void {
 }
 
 async function loadDepartures(site: SavedSite): Promise<void> {
-  const button = findButton(`saved-${site.id}`);
-  const allButtons = findButton(`.save-button`);
+  const button = findButton(`#saved-${site.id}`);
+  const allButtons = findButton(`.departure-button`);
   setChooseButtonState("loading", button);
   allButtons.disabled = true;
 
@@ -270,7 +270,7 @@ async function loadDepartures(site: SavedSite): Promise<void> {
       return;
     }
 
-    allButtons.disabled = false;
+    allButtons.disabled = true;
     setChooseButtonState("idle", button);
     button.textContent = "Visa avgångar";
     el.departureStatus.innerText = `Avgångar laddade!`;
@@ -288,7 +288,7 @@ document.addEventListener("DOMContentLoaded", () => {
   loadSavedSites();
   const result = searchSites(state.sites, el.input.value);
   renderSiteResults(el.list, result, selectSite);
-  renderSavedSites(el.savedList, state.savedSites);
+  renderSavedSites(el.savedList, state.savedSites, loadDepartures);
 });
 el.input.addEventListener("input", () => {
   const result = searchSites(state.sites, el.input.value);
@@ -300,5 +300,5 @@ el.input.addEventListener("input", () => {
 });
 el.loadButton.addEventListener("click", () => {
   saveSelectedSite();
-  renderSavedSites(el.savedList, state.savedSites);
+  renderSavedSites(el.savedList, state.savedSites, loadDepartures);
 });
