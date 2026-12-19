@@ -42,6 +42,7 @@ const el = {
   departureList: find("#departure-list"),
   input: findInput("#site-search"),
   timeInput: findInput("#time-input"),
+  depTitle: find("#dep-title"),
 };
 
 // ---------- 2. state – allt appen vet just nu ----------
@@ -253,6 +254,7 @@ async function loadDepartures(site: SavedSite): Promise<void> {
     allButtons.disabled = true;
   });
   el.loadButton.disabled = true;
+  el.input.disabled = true;
 
   state.activeSavedSite = site;
   el.departureList.innerHTML = "";
@@ -266,12 +268,13 @@ async function loadDepartures(site: SavedSite): Promise<void> {
 
     if (parsedData.items.length === 0) {
       setChooseButtonState("error", button);
-      el.departureStatus.textContent = `Inga avgångar kunde läsas in. Försök igen.`;
+      el.departureStatus.textContent = `Inga avgångar kunde läsas in för ${site.name}. Försök igen.`;
       state.savedSites.forEach((site) => {
         const allButtons = findButton(`#saved-${site.id}`);
         allButtons.disabled = false;
       });
       el.loadButton.disabled = false;
+      el.input.disabled = false;
 
       return;
     }
@@ -282,7 +285,9 @@ async function loadDepartures(site: SavedSite): Promise<void> {
         allButtons.disabled = false;
       });
       el.loadButton.disabled = false;
+      el.input.disabled = false;
 
+      el.depTitle.textContent = `Avgångar för ${site.name}`;
       setChooseButtonState("idle", button);
       button.textContent = "Visa avgångar";
       renderDepartures(el.departureList, state.departures);
@@ -296,9 +301,11 @@ async function loadDepartures(site: SavedSite): Promise<void> {
       allButtons.disabled = false;
     });
     el.loadButton.disabled = false;
+    el.input.disabled = false;
 
     setChooseButtonState("idle", button);
     button.textContent = "Visa avgångar";
+    el.depTitle.textContent = `Avgångar för ${site.name}`;
     el.departureStatus.innerText = `Avgångar laddade!`;
   } catch (error) {
     const message = error instanceof Error ? error.message : String(error);
@@ -308,6 +315,7 @@ async function loadDepartures(site: SavedSite): Promise<void> {
       allButtons.disabled = false;
     });
     el.loadButton.disabled = false;
+    el.input.disabled = false;
 
     el.departureStatus.textContent = `Det gick inte att läsa in hållplatserna. Ladda om sidan och försök igen. (${message})`;
   }
