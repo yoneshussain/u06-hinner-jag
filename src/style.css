@@ -493,3 +493,224 @@ input:focus-visible {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Avgångstavlan ---------- */
+
+.departures {
+  grid-column: 1 / -1;
+}
+
+.departures .panel__header {
+  margin-bottom: 20px;
+}
+
+#dep-title {
+  color: var(--text);
+  font-size: clamp(1.25rem, 2.5vw, 1.65rem);
+  letter-spacing: -0.035em;
+  overflow-wrap: anywhere;
+}
+
+.departures .panel__header .status {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  line-height: 1.5;
+}
+
+/* Två avgångskort bredvid varandra på rymliga skärmar. */
+#departure-list {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+#departure-list .events__empty {
+  grid-column: 1 / -1;
+  padding: 32px 16px;
+}
+
+#departure-list .event {
+  position: relative;
+  padding: 18px 17px 18px 21px;
+  overflow: hidden;
+  border: 1px solid #dce5ee;
+  border-radius: 14px;
+  background: #fbfdff;
+}
+
+/* Blå kantmarkering i samma färgskala som resten av appen. */
+#departure-list .event::before {
+  content: "";
+  position: absolute;
+  inset: 14px auto 14px 0;
+  width: 4px;
+  border-radius: 0 4px 4px 0;
+  background: var(--accent);
+}
+
+#departure-list .event__body {
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) minmax(0, 0.85fr);
+  align-items: center;
+  column-gap: 12px;
+  row-gap: 5px;
+  min-width: 0;
+}
+
+#departure-list .event__body > * {
+  margin: 0;
+  line-height: 1.4;
+}
+
+.departure-line {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  aspect-ratio: 1;
+  padding: 2px;
+  border-radius: 50%;
+  background: #355575;
+  color: #fff;
+  text-align: center;
+  font-size: 0.95rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.departure-line[data-mode="TRAIN"] {
+  background: #b52e77;
+}
+
+.departure-line[data-mode="METRO"] {
+  background: #21834a;
+}
+
+.departure-line[data-mode="BUS"] {
+  background: #c22e3c;
+}
+
+.departure-destination {
+  grid-column: 2;
+  grid-row: 1;
+  min-width: 0;
+  font-size: 1rem;
+  font-weight: 750;
+  letter-spacing: -0.015em;
+  overflow-wrap: anywhere;
+}
+
+.departure-mode {
+  grid-column: 2;
+  grid-row: 2;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+
+.departure-time {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  color: var(--accent-dark);
+  font-size: clamp(0.9rem, 2vw, 1.1rem);
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+
+.departure-status {
+  grid-column: 3;
+  grid-row: 2;
+  justify-self: end;
+  max-width: 100%;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #e8eff7;
+  color: #355575;
+  text-align: right;
+  font-size: 0.73rem;
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+/* Extra information i kommande steg får utrymme på en egen rad. */
+#departure-list .event__body > :nth-child(n + 6) {
+  grid-column: 1 / -1;
+  min-width: 0;
+}
+
+/* Knappen på varje sparad hållplats. */
+#saved-sites .event__body {
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+#saved-sites .event__innerbody {
+  flex: 1 1 100px;
+  min-width: 0;
+}
+
+.departure-button {
+  min-height: 38px;
+  padding: 8px 12px;
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.departure-button:hover:not(:disabled) {
+  background: #dceafa;
+}
+
+.departure-button:disabled {
+  opacity: 0.55;
+  cursor: wait;
+}
+
+.departure-button[data-state="loading"] {
+  opacity: 1;
+  background: #edf2f7;
+  color: #47627b;
+  border-color: #dce5ee;
+}
+
+.departure-button[data-state="error"] {
+  background: #fdf0ef;
+  color: var(--error);
+  border-color: #efcfcd;
+}
+
+@media (max-width: 880px) {
+  #departure-list {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 400px) {
+  #departure-list .event {
+    padding: 14px 12px 14px 16px;
+  }
+
+  #departure-list .event__body {
+    grid-template-columns: 36px minmax(0, 1fr) minmax(0, 0.85fr);
+    gap: 5px 8px;
+  }
+
+  .departure-line {
+    width: 36px;
+    font-size: 0.8rem;
+  }
+
+  .departure-time {
+    font-size: 0.86rem;
+  }
+
+  .departure-status {
+    padding: 3px 5px;
+    font-size: 0.69rem;
+  }
+}

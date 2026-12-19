@@ -155,19 +155,46 @@ function departureToElement(
   const departureBody = document.createElement("div");
   departureBody.className = "event__body";
 
-  const title = document.createElement("h1");
-  title.textContent = `${departure.lineNumber} ─ ${departure.destination}`;
+  const mode = departure.transportMode.toUpperCase();
 
-  const subtitle = document.createElement("h2");
-  subtitle.textContent = `${departure.transportMode}`;
+  const line = document.createElement("span");
+  line.className = "departure-line";
+  line.dataset.mode = mode;
+  line.textContent = departure.lineNumber;
 
-  const departureTime = document.createElement("h1");
-  departureTime.textContent = `Avgår: ${formatDepartureTime(departure.expectedTime)}`;
+  const title = document.createElement("h3");
+  title.className = "departure-destination";
+  title.textContent = departure.destination;
 
-  const departureStatus = document.createElement("h2");
-  departureStatus.textContent = `${getDepartureStatusLabel(departure.status)}`;
+  const subtitle = document.createElement("p");
+  subtitle.className = "departure-mode";
 
-  departureBody.append(title, subtitle, departureTime, departureStatus);
+  switch (mode) {
+    case "TRAIN":
+      subtitle.textContent = "Pendeltåg";
+      break;
+    case "METRO":
+      subtitle.textContent = "Tunnelbana";
+      break;
+    case "BUS":
+      subtitle.textContent = "Buss";
+      break;
+    case "TRAM":
+      subtitle.textContent = "Spårvagn";
+      break;
+    default:
+      subtitle.textContent = departure.transportMode;
+  }
+
+  const departureTime = document.createElement("p");
+  departureTime.className = "departure-time";
+  departureTime.textContent = `${formatDepartureTime(departure.expectedTime)}`;
+
+  const departureStatus = document.createElement("p");
+  departureStatus.className = "departure-status";
+  departureStatus.textContent = getDepartureStatusLabel(departure.status);
+
+  departureBody.append(line, title, subtitle, departureTime, departureStatus);
   li.append(departureBody);
 
   return li;
