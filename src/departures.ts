@@ -7,7 +7,7 @@ export function getDepartureStatusLabel(value: DepartureStatus): string {
     case "on-time":
       return "I tid";
     case "delayed":
-      return `${value.delayMinutes} min försenad`;
+      return `${Math.ceil(value.delayMinutes)} min försenad`;
     case "cancelled":
       return "Inställd";
     default:
