@@ -321,12 +321,6 @@ input:focus-visible {
   list-style: none;
 }
 
-.event:hover {
-  .gg-close {
-    display: block;
-  }
-}
-
 /* Dölj sökresultat när sökfältet är tomt, även efter ett val.
    Inga event eller ändringar i TypeScript behövs. */
 .search-field:has(#site-search:placeholder-shown) #site-results {
@@ -690,43 +684,98 @@ input:focus-visible {
   }
 }
 
-.gg-close {
-  box-sizing: border-box;
-  position: relative;
-  display: none;
-  transform: scale(var(--ggs, 1));
-  width: 22px;
-  height: 22px;
-  border: 2px solid transparent;
-  background-color: transparent;
-  border-radius: 10px;
+/* Ta bort hållplats: knappens plats är reserverad så kortet inte hoppar. */
+#saved-sites .sites-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
 }
 
-.gg-close::after,
-.gg-close::before {
+#saved-sites .gg-close {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 36px;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid #efcdd0;
+  border-radius: 9px;
+  background: #fff1f2;
+  color: #a3212e;
+  opacity: 1;
+  transform: none;
+  transition: opacity 180ms ease, transform 180ms ease,
+    background-color 160ms ease, border-color 160ms ease, color 160ms ease;
+}
+
+#saved-sites .gg-close::before,
+#saved-sites .gg-close::after {
   content: "";
-  display: block;
-  box-sizing: border-box;
   position: absolute;
-  width: 16px;
+  width: 15px;
   height: 2px;
+  border-radius: 2px;
   background: currentColor;
   transform: rotate(45deg);
-  border-radius: 1px;
-  top: 8px;
-  left: 1px;
 }
 
-.gg-close::after {
+#saved-sites .gg-close::after {
   transform: rotate(-45deg);
 }
 
+/* Dölj bara på enheter där användaren faktiskt kan hovra. */
+@media (hover: hover) and (pointer: fine) {
+  #saved-sites .gg-close {
+    opacity: 0;
+    transform: translateX(6px) scale(0.9);
+    pointer-events: none;
+  }
 
+  #saved-sites .event:hover .gg-close,
+  #saved-sites .event:focus-within .gg-close {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+}
 
-.sites-buttons {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+#saved-sites .gg-close:hover:not(:disabled),
+#saved-sites .gg-close:focus-visible {
+  background: #b52e3c;
+  border-color: #b52e3c;
+  color: #fff;
+}
+
+#saved-sites .gg-close:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+#saved-sites .gg-close:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* På touchskärmar är knappen alltid tillgänglig. */
+@media (hover: none), (pointer: coarse), (any-pointer: coarse) {
+  #saved-sites .gg-close {
+    flex-basis: 44px;
+    width: 44px;
+    height: 44px;
+  }
+
+  #saved-sites .event .gg-close {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+
+  #saved-sites .event .gg-close:disabled {
+    opacity: 0.4;
+  }
 }
 
 /* Knappen på varje sparad hållplats. */

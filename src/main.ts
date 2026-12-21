@@ -224,13 +224,22 @@ function saveSites(sites: SavedSite[]): void {
   localStorage.setItem("savedSites", sitesToSave);
 }
 
-function deleteSites(sites: SavedSite[]): void {
-  if (sites.length === 0) return;
+function deleteSites(siteId: Site): void {
+  const filteredSites = state.savedSites.filter(
+    (site) => site.id !== siteId.id,
+  );
 
-  const sitesToSave = JSON.stringify(sites);
+  state.savedSites = filteredSites;
+  const sitesToSave = JSON.stringify(filteredSites);
   console.log(sitesToSave);
 
-  localStorage.setItem("savedSites", sitesToSave);
+  if (filteredSites.length === 0) {
+    localStorage.removeItem("savedSites");
+  } else {
+    localStorage.setItem("savedSites", sitesToSave);
+  }
+
+  renderSavedSites(el.savedList, state.savedSites, loadDepartures, deleteSites);
 }
 
 function loadSavedSites(): void {
@@ -267,7 +276,7 @@ async function loadDepartures(site: SavedSite): Promise<void> {
   el.input.disabled = true;
 
   state.activeSavedSite = site;
-  el.depTitle.textContent = `Avgångar för ${site.name}`;
+  el.depTitle.textContent = `Avgångar för ${site.name} (Gångtid: ${site.walkingMinutes} min)`;
   el.departureList.innerHTML = "";
   state.departures = [];
 
@@ -341,7 +350,7 @@ document.addEventListener("DOMContentLoaded", () => {
   loadSavedSites();
   const result = searchSites(state.sites, el.input.value);
   renderSiteResults(el.list, result, selectSite);
-  renderSavedSites(el.savedList, state.savedSites, loadDepartures);
+  renderSavedSites(el.savedList, state.savedSites, loadDepartures, deleteSites);
   renderDepartures(el.departureList, []);
 });
 el.input.addEventListener("input", () => {
@@ -354,5 +363,5 @@ el.input.addEventListener("input", () => {
 });
 el.loadButton.addEventListener("click", () => {
   saveSelectedSite();
-  renderSavedSites(el.savedList, state.savedSites, loadDepartures);
+  renderSavedSites(el.savedList, state.savedSites, loadDepartures, deleteSites);
 });

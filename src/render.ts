@@ -48,6 +48,7 @@ function savedtoElement(
   site: SavedSite,
   index: number,
   onSelect: (site: SavedSite) => void,
+  onDelete: (site: SavedSite) => void,
 ): HTMLLIElement {
   const li = document.createElement("li");
   li.className = "event";
@@ -69,8 +70,8 @@ function savedtoElement(
   // textContent, inte innerHTML: texten kommer utifrån och ska aldrig tolkas som HTML.
   minutes.textContent = `Gångtid: ${String(site.walkingMinutes)} min`;
 
-  const buttons = document.createElement("div")
-  buttons.className = "sites-buttons"
+  const buttons = document.createElement("div");
+  buttons.className = "sites-buttons";
 
   const button: HTMLButtonElement = document.createElement("button");
 
@@ -78,16 +79,21 @@ function savedtoElement(
   button.setAttribute("id", `saved-${site.id}`);
   button.classList.add("departure-button");
 
-  const closeBtn:HTMLButtonElement = document.createElement("button")
-  closeBtn.className = "gg-close"
+  const closeBtn: HTMLButtonElement = document.createElement("button");
+  closeBtn.className = "gg-close";
+  closeBtn.ariaLabel = "delete departure";
 
   button.addEventListener("click", () => {
     onSelect(site);
   });
 
+  closeBtn.addEventListener("click", () => {
+    onDelete(site);
+  });
+
   innerBody.append(title, minutes);
-  buttons.append(button, closeBtn)
-  body.append(innerBody, buttons, buttons);
+  buttons.append(button, closeBtn);
+  body.append(innerBody, buttons);
   li.append(body);
 
   return li;
@@ -116,6 +122,7 @@ export function renderSavedSites(
   listEl: HTMLElement,
   sites: SavedSite[],
   onSelect: (site: SavedSite) => void,
+  onDelete: (site: Site) => void,
 ): void {
   if (sites.length === 0) {
     const empty = document.createElement("li");
@@ -149,7 +156,9 @@ export function renderSavedSites(
   // });
 
   listEl.replaceChildren(
-    ...sites.map((site, index) => savedtoElement(site, index, onSelect)),
+    ...sites.map((site, index) =>
+      savedtoElement(site, index, onSelect, onDelete),
+    ),
   );
 }
 
