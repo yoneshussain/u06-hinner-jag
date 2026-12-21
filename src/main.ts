@@ -239,6 +239,13 @@ function deleteSites(siteId: Site): void {
     localStorage.setItem("savedSites", sitesToSave);
   }
 
+  if (state.activeSavedSite?.id === siteId.id) {
+    state.activeSavedSite = null;
+    renderDepartures(el.departureList, []);
+    el.depTitle.textContent = `Avgångar`;
+    el.departureStatus.textContent = `Inga avgångar hittades.`;
+  }
+
   renderSavedSites(el.savedList, state.savedSites, loadDepartures, deleteSites);
 }
 
@@ -292,7 +299,7 @@ async function loadDepartures(site: SavedSite): Promise<void> {
 
     if (parsedData.items.length === 0) {
       setChooseButtonState("error", button);
-      el.departureStatus.textContent = `Inga avgångar kunde läsas in för ${site.name}. Försök igen.`;
+      el.departureStatus.textContent = `Inga avgångar hittades för ${site.name}.`;
       state.savedSites.forEach((site) => {
         const allButtons = findButton(`#saved-${site.id}`);
         allButtons.disabled = false;
