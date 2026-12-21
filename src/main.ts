@@ -383,6 +383,7 @@ document.addEventListener("DOMContentLoaded", () => {
   renderSavedSites(el.savedList, state.savedSites, loadDepartures, deleteSites);
   renderDepartures(el.departureList, []);
 });
+
 el.input.addEventListener("input", () => {
   const result = searchSites(state.sites, el.input.value);
   renderSiteResults(el.list, result, selectSite);
@@ -391,6 +392,7 @@ el.input.addEventListener("input", () => {
   el.status.textContent = `Sök efter en hållplats och välj den i listan.`;
   el.status.style.color = "#6b665e";
 });
+
 el.loadButton.addEventListener("click", () => {
   saveSelectedSite();
   renderSavedSites(el.savedList, state.savedSites, loadDepartures, deleteSites);
