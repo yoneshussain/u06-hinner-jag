@@ -228,25 +228,26 @@ function deleteSites(siteToDelete: Site): void {
   const filteredSites = state.savedSites.filter(
     (site) => site.id !== siteToDelete.id,
   );
-
-  const sitesToSave = JSON.stringify(filteredSites);
-  state.savedSites = filteredSites;
-  console.log(sitesToSave);
-
-  if (filteredSites.length === 0) {
-    localStorage.removeItem("savedSites");
-  } else {
-    localStorage.setItem("savedSites", sitesToSave);
-  }
-
-  if (state.activeSavedSite?.id === siteToDelete.id) {
-    state.activeSavedSite = null;
-    state.departures = [];
-    renderDepartures(el.departureList, []);
-    el.depTitle.textContent = `Avgångar`;
-    el.departureStatus.textContent = `Inga avgångar hittades.`;
-  }
   try {
+    const sitesToSave = JSON.stringify(filteredSites);
+    console.log(sitesToSave);
+
+    if (filteredSites.length === 0) {
+      localStorage.removeItem("savedSites");
+    } else {
+      localStorage.setItem("savedSites", sitesToSave);
+    }
+
+    state.savedSites = filteredSites;
+
+    if (state.activeSavedSite?.id === siteToDelete.id) {
+      state.activeSavedSite = null;
+      state.departures = [];
+      renderDepartures(el.departureList, []);
+      el.depTitle.textContent = `Avgångar`;
+      el.departureStatus.textContent = `Inga avgångar hittades.`;
+    }
+
     renderSavedSites(
       el.savedList,
       state.savedSites,
