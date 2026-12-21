@@ -3,8 +3,12 @@
 // Filen tar emot ListItem, inte unknown. Den behöver inte fråga om titeln finns,
 // för gränsen har redan lovat det.
 
-import { formatDepartureTime, getDepartureStatusLabel } from "./departures";
-import type { Site, SavedSite, Departure } from "./types";
+import {
+  formatDepartureTime,
+  getCatchResultLabel,
+  getDepartureStatusLabel,
+} from "./departures";
+import type { Site, SavedSite, DepartureWithCatch } from "./types";
 
 // ---------- Exemplet ----------
 
@@ -144,7 +148,7 @@ export function renderSavedSites(
 }
 
 function departureToElement(
-  departure: Departure,
+  departure: DepartureWithCatch,
   index: number,
 ): HTMLLIElement {
   const li = document.createElement("li");
@@ -192,9 +196,22 @@ function departureToElement(
 
   const departureStatus = document.createElement("p");
   departureStatus.className = "departure-status";
+  departureStatus.dataset.status = departure.status.kind;
   departureStatus.textContent = getDepartureStatusLabel(departure.status);
 
-  departureBody.append(line, title, subtitle, departureTime, departureStatus);
+  const departureCatch = document.createElement("p");
+  departureCatch.className = "departure-catch";
+  departureCatch.dataset.kind = departure.catchResult.kind;
+  departureCatch.textContent = getCatchResultLabel(departure.catchResult);
+
+  departureBody.append(
+    line,
+    title,
+    subtitle,
+    departureTime,
+    departureStatus,
+    departureCatch,
+  );
   li.append(departureBody);
 
   return li;
@@ -202,7 +219,7 @@ function departureToElement(
 
 export function renderDepartures(
   listEl: HTMLElement,
-  departures: Departure[],
+  departures: DepartureWithCatch[],
 ): void {
   if (departures.length === 0) {
     const empty = document.createElement("li");

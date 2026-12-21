@@ -6,7 +6,7 @@
   --muted: #64748b;
   --border: #dce5ee;
   --accent: #185eac;
-  --accent-dark: #124a8b;
+  --accent-dark: #0c3d75;
   --accent-light: #edf5fd;
   --success: #247449;
   --error: #a53d3d;
@@ -713,4 +713,21 @@ input:focus-visible {
     padding: 3px 5px;
     font-size: 0.69rem;
   }
+}
+
+
+/* Färger för avgångens status. */
+.departure-status[data-status="on-time"] {
+  background: #e4f4e8;
+  color: #21643b;
+}
+
+.departure-status[data-status="delayed"] {
+  background: #fff3cd;
+  color: #805500;
+}
+
+.departure-status[data-status="cancelled"] {
+  background: #fce4e4;
+  color: #a3212e;
 }

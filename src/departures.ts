@@ -1,5 +1,11 @@
 import { isValidWalkingMinutes } from "./sites";
-import type { CatchResult, DepartureStatus, DepartureTiming } from "./types";
+import type {
+  CatchResult,
+  Departure,
+  DepartureStatus,
+  DepartureTiming,
+  DepartureWithCatch,
+} from "./types";
 import { assertNever } from "./utils";
 
 export function getDepartureStatusLabel(value: DepartureStatus): string {
@@ -70,4 +76,15 @@ export function getCatchResultLabel(catchResult: CatchResult): string {
     default:
       return assertNever(catchResult);
   }
+}
+
+export function calculateCatchResults(
+  departures: Departure[],
+  walkingTime: number,
+  time: number,
+): DepartureWithCatch[] {
+  return departures.map((departure) => ({
+    ...departure,
+    catchResult: calculateCatchResult(departure, walkingTime, time),
+  }));
 }

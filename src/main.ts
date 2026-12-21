@@ -5,9 +5,10 @@ import {
   renderSavedSites,
   renderSiteResults,
 } from "./render";
-import type { Departure, SavedSite, Site } from "./types";
+import type { DepartureWithCatch, SavedSite, Site } from "./types";
 import "./style.css";
 import { createSavedSite, searchSites } from "./sites";
+import { calculateCatchResults } from "./departures";
 
 // ---------- 1. el – alla delar av sidan som vi uppdaterar ----------
 
@@ -54,7 +55,7 @@ const state: {
   selectedSite: Site | null;
   savedSites: SavedSite[];
   activeSavedSite: SavedSite | null;
-  departures: Departure[];
+  departures: DepartureWithCatch[];
 } = {
   sites: [],
   selectedSite: null,
@@ -265,7 +266,11 @@ async function loadDepartures(site: SavedSite): Promise<void> {
     const data = await fetchDepartures(site.id);
     const parsedData = parseDepartures(data);
 
-    state.departures = parsedData.items;
+    state.departures = calculateCatchResults(
+      parsedData.items,
+      site.walkingMinutes,
+      Date.now(),
+    );
 
     if (parsedData.items.length === 0) {
       setChooseButtonState("error", button);
@@ -328,7 +333,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const result = searchSites(state.sites, el.input.value);
   renderSiteResults(el.list, result, selectSite);
   renderSavedSites(el.savedList, state.savedSites, loadDepartures);
-  renderDepartures(el.departureList, state.departures);
+  renderDepartures(el.departureList, []);
 });
 el.input.addEventListener("input", () => {
   const result = searchSites(state.sites, el.input.value);
