@@ -163,7 +163,6 @@ function selectSite(site: Site) {
   el.status.innerText = `Vald hållplats: ${site.name}\nAnge gångtiden i minuter och spara hållplatsen.`;
 
   el.input.value = "";
-  console.log(state.selectedSite);
 }
 
 function saveSelectedSite(): void {
@@ -206,7 +205,6 @@ function saveSelectedSite(): void {
     renderSiteResults(el.list, result, selectSite);
     state.selectedSite = null;
 
-    console.log(state);
   } catch (error) {
     setButtonState("error");
     const message = error instanceof Error ? error.message : String(error);
@@ -219,7 +217,6 @@ function saveSites(sites: SavedSite[]): void {
   if (sites.length === 0) return;
 
   const sitesToSave = JSON.stringify(sites);
-  console.log(sitesToSave);
 
   localStorage.setItem("savedSites", sitesToSave);
 }
@@ -230,7 +227,6 @@ function deleteSites(siteToDelete: Site): void {
   );
   try {
     const sitesToSave = JSON.stringify(filteredSites);
-    console.log(sitesToSave);
 
     if (filteredSites.length === 0) {
       localStorage.removeItem("savedSites");

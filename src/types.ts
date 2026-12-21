@@ -1,3 +1,13 @@
+export type ListItem = {
+  id: number;
+  title: string;
+};
+
+export type ParsedList = {
+  items: ListItem[];
+  skipped: number;
+};
+
 export type ParsedResult<T> = {
   items: T[];
   skipped: number;

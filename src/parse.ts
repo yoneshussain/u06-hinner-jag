@@ -18,7 +18,6 @@ export function parseList(data: unknown): ParsedList {
     throw new Error("datan innehåller ingen lista med evenemang");
   }
 
-  // Array.isArray säger bara att det är en lista, inte vad som ligger i den.
   const rawItems: unknown[] = data.events;
 
   const items: ListItem[] = [];
@@ -36,13 +35,11 @@ export function parseList(data: unknown): ParsedList {
   return { items, skipped };
 }
 
-// Kontrollerar en rad och översätter den. Lämnar tillbaka null om raden inte går att använda.
 function parseItem(raw: unknown): ListItem | null {
   if (typeof raw !== "object" || raw === null) return null;
   if (!("id" in raw) || typeof raw.id !== "number") return null;
   if (!("title" in raw) || typeof raw.title !== "string") return null;
 
-  // Bara det appen använder följer med in. Resten av datan stannar utanför.
   return { id: raw.id, title: raw.title };
 }
 

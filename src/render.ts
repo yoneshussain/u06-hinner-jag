@@ -14,7 +14,6 @@ function itemToElement(
 ): HTMLLIElement {
   const li = document.createElement("li");
   li.className = "event";
-  // --i är radens plats i listan. style.css använder den för att låta raderna glida in en i taget.
   li.style.setProperty("--i", String(index));
 
   const body = document.createElement("div");
