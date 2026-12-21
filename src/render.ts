@@ -69,19 +69,25 @@ function savedtoElement(
   // textContent, inte innerHTML: texten kommer utifrån och ska aldrig tolkas som HTML.
   minutes.textContent = `Gångtid: ${String(site.walkingMinutes)} min`;
 
+  const buttons = document.createElement("div")
+  buttons.className = "sites-buttons"
+
   const button: HTMLButtonElement = document.createElement("button");
 
   button.textContent = "Visa avgångar";
   button.setAttribute("id", `saved-${site.id}`);
   button.classList.add("departure-button");
 
+  const closeBtn:HTMLButtonElement = document.createElement("button")
+  closeBtn.className = "gg-close"
+
   button.addEventListener("click", () => {
     onSelect(site);
   });
 
   innerBody.append(title, minutes);
-  body.append(innerBody);
-  body.append(button);
+  buttons.append(button, closeBtn)
+  body.append(innerBody, buttons, buttons);
   li.append(body);
 
   return li;

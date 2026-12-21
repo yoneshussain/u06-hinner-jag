@@ -321,6 +321,12 @@ input:focus-visible {
   list-style: none;
 }
 
+.event:hover {
+  .gg-close {
+    display: block;
+  }
+}
+
 /* Dölj sökresultat när sökfältet är tomt, även efter ett val.
    Inga event eller ändringar i TypeScript behövs. */
 .search-field:has(#site-search:placeholder-shown) #site-results {
@@ -556,7 +562,7 @@ input:focus-visible {
   min-width: 0;
 }
 
-#departure-list .event__body > * {
+#departure-list .event__body>* {
   margin: 0;
   line-height: 1.4;
 }
@@ -636,10 +642,91 @@ input:focus-visible {
   overflow-wrap: anywhere;
 }
 
-/* Extra information i kommande steg får utrymme på en egen rad. */
-#departure-list .event__body > :nth-child(n + 6) {
+/* Personlig tidsmarginal – separat från avgångens trafikstatus. */
+#departure-list .departure-catch {
   grid-column: 1 / -1;
+  grid-row: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   min-width: 0;
+  margin-top: 8px;
+  padding: 8px 12px;
+  border: 1px solid var(--catch-border, #dce5ee);
+  border-radius: 9px;
+  background: var(--catch-bg, #edf2f7);
+  color: var(--catch-color, #355575);
+  font-size: 0.875rem;
+  font-weight: 750;
+  text-align: center;
+}
+
+
+
+.departure-catch[data-kind="catch"] {
+  --catch-bg: #e4f4e8;
+  --catch-color: #21643b;
+  --catch-border: #b7dfc2;
+}
+
+.departure-catch[data-kind="rush"] {
+  --catch-bg: #fff3cd;
+  --catch-color: #805500;
+  --catch-border: #ead38c;
+}
+
+.departure-catch[data-kind="miss"],
+.departure-catch[data-kind="cancelled"] {
+  --catch-bg: #fce4e4;
+  --catch-color: #a3212e;
+  --catch-border: #efbfc4;
+}
+
+@media (max-width: 400px) {
+  #departure-list .departure-catch {
+    font-size: 0.8rem;
+    padding: 7px 8px;
+  }
+}
+
+.gg-close {
+  box-sizing: border-box;
+  position: relative;
+  display: none;
+  transform: scale(var(--ggs, 1));
+  width: 22px;
+  height: 22px;
+  border: 2px solid transparent;
+  background-color: transparent;
+  border-radius: 10px;
+}
+
+.gg-close::after,
+.gg-close::before {
+  content: "";
+  display: block;
+  box-sizing: border-box;
+  position: absolute;
+  width: 16px;
+  height: 2px;
+  background: currentColor;
+  transform: rotate(45deg);
+  border-radius: 1px;
+  top: 8px;
+  left: 1px;
+}
+
+.gg-close::after {
+  transform: rotate(-45deg);
+}
+
+
+
+.sites-buttons {
+  display: flex;
+  align-items: center;
+  gap: 10px;
 }
 
 /* Knappen på varje sparad hållplats. */

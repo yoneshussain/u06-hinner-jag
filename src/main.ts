@@ -224,6 +224,15 @@ function saveSites(sites: SavedSite[]): void {
   localStorage.setItem("savedSites", sitesToSave);
 }
 
+function deleteSites(sites: SavedSite[]): void {
+  if (sites.length === 0) return;
+
+  const sitesToSave = JSON.stringify(sites);
+  console.log(sitesToSave);
+
+  localStorage.setItem("savedSites", sitesToSave);
+}
+
 function loadSavedSites(): void {
   try {
     const loadSaved = localStorage.getItem("savedSites");

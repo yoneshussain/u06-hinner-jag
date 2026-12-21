@@ -96,8 +96,6 @@ export type DepartureTiming = Readonly<
   Pick<Departure, "expectedTime" | "status">
 >;
 
-type catchResult = {
+export type DepartureWithCatch = Departure & {
   catchResult: CatchResult;
 };
-
-export type DepartureWithCatch = Departure & catchResult;
