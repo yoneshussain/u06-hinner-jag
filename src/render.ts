@@ -81,7 +81,8 @@ function savedtoElement(
 
   const closeBtn: HTMLButtonElement = document.createElement("button");
   closeBtn.className = "gg-close";
-  closeBtn.ariaLabel = "delete departure";
+  closeBtn.ariaLabel = `${site.name} tas bort från listan`;
+  closeBtn.setAttribute("id", `close-${site.id}`);
 
   button.addEventListener("click", () => {
     onSelect(site);

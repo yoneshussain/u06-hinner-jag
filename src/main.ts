@@ -224,9 +224,9 @@ function saveSites(sites: SavedSite[]): void {
   localStorage.setItem("savedSites", sitesToSave);
 }
 
-function deleteSites(siteId: Site): void {
+function deleteSites(siteToDelete: Site): void {
   const filteredSites = state.savedSites.filter(
-    (site) => site.id !== siteId.id,
+    (site) => site.id !== siteToDelete.id,
   );
 
   state.savedSites = filteredSites;
@@ -239,7 +239,7 @@ function deleteSites(siteId: Site): void {
     localStorage.setItem("savedSites", sitesToSave);
   }
 
-  if (state.activeSavedSite?.id === siteId.id) {
+  if (state.activeSavedSite?.id === siteToDelete.id) {
     state.activeSavedSite = null;
     renderDepartures(el.departureList, []);
     el.depTitle.textContent = `Avgångar`;
@@ -277,7 +277,9 @@ async function loadDepartures(site: SavedSite): Promise<void> {
   setChooseButtonState("loading", button);
   state.savedSites.forEach((site) => {
     const allButtons = findButton(`#saved-${site.id}`);
+    const deleteButtons = findButton(`#close-${site.id}`);
     allButtons.disabled = true;
+    deleteButtons.disabled = true;
   });
   el.loadButton.disabled = true;
   el.input.disabled = true;
@@ -302,6 +304,8 @@ async function loadDepartures(site: SavedSite): Promise<void> {
       el.departureStatus.textContent = `Inga avgångar hittades för ${site.name}.`;
       state.savedSites.forEach((site) => {
         const allButtons = findButton(`#saved-${site.id}`);
+        const deleteButtons = findButton(`#close-${site.id}`);
+        deleteButtons.disabled = false;
         allButtons.disabled = false;
       });
       el.loadButton.disabled = false;
@@ -313,6 +317,8 @@ async function loadDepartures(site: SavedSite): Promise<void> {
     if (parsedData.skipped > 0) {
       state.savedSites.forEach((site) => {
         const allButtons = findButton(`#saved-${site.id}`);
+        const deleteButtons = findButton(`#close-${site.id}`);
+        deleteButtons.disabled = false;
         allButtons.disabled = false;
       });
       el.loadButton.disabled = false;
@@ -329,6 +335,8 @@ async function loadDepartures(site: SavedSite): Promise<void> {
     state.savedSites.forEach((site) => {
       const allButtons = findButton(`#saved-${site.id}`);
       allButtons.disabled = false;
+      const deleteButtons = findButton(`#close-${site.id}`);
+      deleteButtons.disabled = false;
     });
     el.loadButton.disabled = false;
     el.input.disabled = false;
@@ -341,6 +349,8 @@ async function loadDepartures(site: SavedSite): Promise<void> {
     setChooseButtonState("error", button);
     state.savedSites.forEach((site) => {
       const allButtons = findButton(`#saved-${site.id}`);
+      const deleteButtons = findButton(`#close-${site.id}`);
+      deleteButtons.disabled = false;
       allButtons.disabled = false;
     });
     el.loadButton.disabled = false;
